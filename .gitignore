@@ -1,0 +1,5 @@
+ObdDashServer.exe
+InfinitiM37-ObdDash.apk
+android/build/
+*.keystore
+*.log

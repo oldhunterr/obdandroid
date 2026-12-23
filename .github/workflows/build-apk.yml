@@ -1,0 +1,50 @@
+name: Build Infiniti M37 OBD Dash APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ensure Android Platform 34 & Build-Tools are available
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "Using Android SDK at $SDK"
+          ls -la "$SDK/build-tools" "$SDK/platforms"
+
+      - name: Build & Sign InfinitiM37-ObdDash.apk
+        run: |
+          chmod +x android/build.sh
+          ./android/build.sh
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InfinitiM37-ObdDash-APK
+          path: InfinitiM37-ObdDash.apk
+          retention-days: 90
+
+      - name: Publish Latest Release APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Infiniti M37 OBD Dash (Latest APK)
+          body: |
+            Standalone Android APK for **2012 Infiniti M37 (Y51)** with KONNWEI BLE + Classic Bluetooth SPP support, high-speed live CAN gauges, 12-ECU Fault Scanner (incl. SRS Airbag), and Y51 Active Tests.
+          files: InfinitiM37-ObdDash.apk
+          make_latest: true

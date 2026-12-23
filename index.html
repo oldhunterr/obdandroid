@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2012 Infiniti M37 — Live CAN Dashboard</title>
+<style>
+  :root {
+    --bg: #06090f;
+    --bg-card: #0c1220;
+    --bg-card-2: #111a2d;
+    --border: rgba(148, 163, 184, 0.14);
+    --text: #f1f5f9;
+    --muted: #8b9bb4;
+    --dim: #52627a;
+    --cyan: #38bdf8;
+    --infiniti: #a5b4fc;
+    --blue: #3b82f6;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --mono: ui-monospace, 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+    --sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% -15%, #16223b 0%, #06090f 58%);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 11px 20px;
+    background: rgba(8, 12, 22, 0.9);
+    border-bottom: 1px solid rgba(165, 180, 252, 0.16);
+    backdrop-filter: blur(14px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .infiniti-emblem {
+    width: 46px;
+    height: 30px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #1a2234, #090d17);
+    border: 1px solid rgba(203, 213, 225, 0.28);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 18px rgba(129, 140, 248, 0.22);
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trim-badge {
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(165, 180, 252, 0.12);
+    border: 1px solid rgba(165, 180, 252, 0.3);
+    color: #c7d2fe;
+    letter-spacing: 0.7px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-top: 1px;
+  }
+  .status-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .mode-group {
+    display: inline-flex;
+    background: rgba(0,0,0,0.48);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-btn:hover { color: var(--text); }
+  .mode-btn.active {
+    background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .pill strong { color: var(--text); font-weight: 600; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+  .dot.live {
+    background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald);
+    animation: pulse 1.6s infinite;
+  }
+  .dot.err {
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.25); }
+  }
+
+  /* Main Layout */
+  main {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 16px 20px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(16, 25, 44, 0.78), rgba(9, 14, 24, 0.94));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.42);
+    position: relative;
+    overflow: hidden;
+  }
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+  }
+
+  /* Row 1: Primary Instrument Cluster */
+  .cluster-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  @media (max-width: 1060px) {
+    .cluster-grid { grid-template-columns: 1fr; }
+  }
+
+  .gauge-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 12px 14px;
+  }
+  .gauge-svg {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    overflow: visible;
+  }
+  .gauge-subrow {
+    display: flex;
+    gap: 18px;
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .gauge-subrow span strong { color: var(--text); }
+
+  /* Center Cockpit Hub */
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .turn-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 10px;
+  }
+  .turn-arrow {
+    font-size: 28px;
+    color: rgba(148, 163, 184, 0.16);
+    transition: all 0.1s;
+    user-select: none;
+  }
+  .turn-arrow.on {
+    color: var(--emerald);
+    text-shadow: 0 0 20px var(--emerald);
+    animation: blink 0.55s steps(2, start) infinite;
+  }
+  @keyframes blink { to { opacity: 0.25; } }
+
+  .gear-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+  .gear-current {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+    color: #e0e7ff;
+    text-shadow: 0 0 28px rgba(129, 140, 248, 0.55);
+    font-family: var(--mono);
+  }
+  .gear-strip {
+    display: flex;
+    gap: 5px;
+    background: rgba(0,0,0,0.38);
+    padding: 5px 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .gear-pill {
+    min-width: 28px; height: 24px; padding: 0 6px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--dim);
+    transition: all 0.12s;
+  }
+  .gear-pill.active {
+    background: rgba(129, 140, 248, 0.28);
+    color: #fff;
+    border: 1px solid #818cf8;
+    box-shadow: 0 0 12px rgba(129, 140, 248, 0.4);
+  }
+
+  .odo-panel {
+    background: rgba(3, 7, 15, 0.78);
+    border: 1px solid rgba(165, 180, 252, 0.22);
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .odo-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .odo-value {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #f8fafc;
+  }
+  .odo-unit {
+    font-size: 12px;
+    color: var(--infiniti);
+    margin-left: 4px;
+  }
+
+  /* Telltales */
+  .telltales {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .lamp {
+    padding: 6px 4px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--dim);
+    transition: all 0.12s;
+  }
+  .lamp.on-green { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.55); color: #34d399; box-shadow: 0 0 12px rgba(16, 185, 129, 0.25); }
+  .lamp.on-cyan  { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+  .lamp.on-blue  { background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.65); color: #60a5fa; box-shadow: 0 0 14px rgba(59, 130, 246, 0.32); }
+  .lamp.on-amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.6);  color: #fbbf24; box-shadow: 0 0 12px rgba(245, 158, 11, 0.25); }
+  .lamp.on-red   { background: rgba(239, 68, 68, 0.22);  border-color: rgba(239, 68, 68, 0.72); color: #fca5a5; box-shadow: 0 0 16px rgba(239, 68, 68, 0.42); }
+
+  /* Pedals */
+  .pedals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .bar-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-family: var(--mono);
+  }
+  .bar-group label strong { color: var(--text); }
+  .bar-track {
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.07);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.08s ease-out;
+  }
+
+  /* Row 2: 2012 Infiniti M37 Interactive Showcase + Steering + Vitals */
+  .mid-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr 1.2fr;
+    gap: 16px;
+  }
+  @media (max-width: 1160px) {
+    .mid-grid { grid-template-columns: 1fr; }
+  }
+
+  .car-stage {
+    display: grid;
+    grid-template-columns: 98px 1fr 98px;
+    align-items: center;
+    gap: 8px;
+    min-height: 315px;
+    background: radial-gradient(ellipse at center, rgba(30, 41, 66, 0.45) 0%, rgba(7, 11, 20, 0.1) 70%);
+    border-radius: 12px;
+    padding: 8px 6px;
+  }
+  .wheel-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 255px;
+  }
+  .wheel-stat {
+    background: rgba(6, 10, 18, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 9px;
+    font-family: var(--mono);
+  }
+  .wheel-stat .wl { font-size: 9.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.6px; }
+  .wheel-stat .ws { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .wheel-stat .wp { font-size: 11px; color: var(--cyan); margin-top: 2px; }
+
+  .m37-visual-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .m37-svg {
+    width: 100%;
+    max-width: 245px;
+    height: auto;
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.85));
+    overflow: visible;
+  }
+  /* Articulating door panels */
+  .m37-door {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
+  }
+  .m37-door.open-left {
+    transform: rotate(40deg);
+    filter: drop-shadow(-4px 0 10px rgba(239, 68, 68, 0.75));
+  }
+  .m37-door.open-right {
+    transform: rotate(-40deg);
+    filter: drop-shadow(4px 0 10px rgba(239, 68, 68, 0.75));
+  }
+  .m37-trunk {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
+  }
+  .m37-trunk.open-trunk {
+    transform: translateY(11px);
+    filter: drop-shadow(0 6px 12px rgba(239, 68, 68, 0.8));
+  }
+  .light-glow {
+    transition: opacity 0.1s ease-out;
+  }
+  .turn-blink {
+    animation: blinker 0.55s steps(2, start) infinite;
+  }
+  @keyframes blinker { to { opacity: 0.15; } }
+
+  .door-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .door-chip {
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(16, 185, 129, 0.08);
+    color: #34d399;
+    transition: all 0.12s;
+  }
+  .door-chip.open {
+    background: rgba(239, 68, 68, 0.26);
+    border-color: var(--red);
+    color: #fecaca;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+    font-weight: 700;
+  }
+  .door-chip.brake-on {
+    background: rgba(239, 68, 68, 0.3);
+    border-color: #ef4444;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.65);
+    font-weight: 700;
+  }
+
+  /* Steering Card */
+  .steer-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: calc(100% - 28px);
+  }
+  .steer-svg {
+    width: 170px;
+    height: 170px;
+    transition: transform 0.08s ease-out;
+  }
+  .steer-readout {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .steer-meta {
+    display: flex;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .steer-meta strong { color: var(--text); }
+
+  /* Vitals Grid */
+  .vitals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric-tile {
+    background: rgba(5, 10, 20, 0.58);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .metric-tile .ml {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--muted);
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+  }
+  .metric-tile .mv {
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .metric-tile .mv small {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-left: 3px;
+  }
+  .metric-tile .ms {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+
+  /* Live Chart */
+  .chart-wrap {
+    width: 100%;
+    height: 170px;
+    position: relative;
+  }
+  canvas#liveChart {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .leg-swatch { width: 10px; height: 3px; border-radius: 2px; }
+
+  /* Raw CAN Bus Matrix */
+  .can-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .can-search {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    width: 240px;
+    outline: none;
+  }
+  .can-search:focus { border-color: var(--cyan); }
+  .btn-toggle {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-toggle.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .can-table-wrap {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table.can-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  table.can-table th {
+    position: sticky;
+    top: 0;
+    background: #0c1424;
+    color: var(--muted);
+    text-align: left;
+    padding: 9px 10px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 1px solid var(--border);
+    z-index: 2;
+  }
+  table.can-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+    vertical-align: middle;
+  }
+  table.can-table tr:hover td { background: rgba(56, 189, 248, 0.04); }
+  .can-id { font-weight: 700; color: var(--cyan); }
+  .byte-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .byte-chip {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.04);
+    color: #cbd5e1;
+    transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+  }
+  .byte-chip.changed {
+    background: rgba(56, 189, 248, 0.38);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  }
+  .can-desc { color: var(--muted); font-family: var(--sans); font-size: 12px; }
+
+  /* Diagnostics & OBD Controls Sections */
+  .diag-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 1120px) {
+    .diag-grid { grid-template-columns: 1fr; }
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+    border: none;
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.28); color: #fff; }
+  .btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .live-alerts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .alert-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: rgba(16, 185, 129, 0.1);
+    color: #34d399;
+  }
+  .alert-badge.warn {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+  }
+  .alert-badge.crit {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.65);
+    color: #fecaca;
+    font-weight: 700;
+  }
+
+  .ecu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 760px) {
+    .ecu-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .ecu-card {
+    background: rgba(5, 10, 20, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ecu-card.has-dtc {
+    border-color: rgba(245, 158, 11, 0.6);
+    background: rgba(245, 158, 11, 0.08);
+  }
+  .ecu-card.ok {
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .ecu-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+  .ecu-name { font-size: 11.5px; color: var(--text); font-weight: 600; }
+  .ecu-stat { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .ecu-stat.ok { color: #34d399; }
+  .ecu-stat.fault { color: #fbbf24; font-weight: 700; }
+
+  .dtc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .dtc-item {
+    background: rgba(245, 158, 11, 0.09);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dtc-item.active-fault {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.55);
+  }
+  .dtc-code {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 800;
+    color: #fcd34d;
+  }
+  .dtc-item.active-fault .dtc-code { color: #f87171; }
+  .dtc-desc { font-size: 12.5px; color: var(--text); margin-top: 2px; }
+  .dtc-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  /* OBD Controls */
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .act-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
+    padding: 11px 12px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    transition: all 0.15s;
+  }
+  .act-btn span.sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .act-btn:hover {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+  .act-btn:active { transform: scale(0.98); }
+  .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .raw-console {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .raw-select, .raw-input {
+    background: rgba(0,0,0,0.48);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+  }
+  .raw-input { flex: 1; min-width: 120px; }
+  .raw-input:focus, .raw-select:focus { border-color: var(--cyan); }
+  .action-log {
+    background: rgba(3, 7, 15, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #94a3b8;
+    min-height: 76px;
+    max-height: 150px;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+  .action-log .ok { color: #34d399; }
+  .action-log .err { color: #f87171; }
+  .action-log .info { color: #38bdf8; }
+
+  /* Android Head-Unit Bluetooth Picker Modal */
+  .bt-modal-bg {
+    position: fixed; inset: 0; background: rgba(2, 6, 14, 0.82);
+    backdrop-filter: blur(8px); z-index: 200; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .bt-modal-bg.open { display: flex; }
+  .bt-modal {
+    width: 100%; max-width: 520px; background: #0d1526;
+    border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px;
+    padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .bt-dev-list {
+    display: flex; flex-direction: column; gap: 7px;
+    max-height: 240px; overflow-y: auto; margin: 12px 0;
+  }
+  .bt-dev-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); cursor: pointer; font-family: var(--mono);
+  }
+  .bt-dev-item:hover { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <!-- Infiniti Mount Fuji / Horizon Chrome Emblem -->
+    <div class="infiniti-emblem" title="2012 Infiniti M37 (Y51)">
+      <svg viewBox="0 0 64 36" width="36" height="22">
+        <defs>
+          <linearGradient id="chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="50%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#e2e8f0"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="32" cy="18" rx="28" ry="14" fill="none" stroke="url(#chrome)" stroke-width="2.6"/>
+        <path d="M18,28 L32,8 L46,28" fill="none" stroke="url(#chrome)" stroke-width="2.6" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">
+        <span>2012 INFINITI M37</span>
+        <span class="trim-badge">Y51 · VQ37VHR · OBSIDIAN BLACK</span>
+      </div>
+      <div class="brand-sub" id="subLine">KONNWEI BLE · ISO 15765-4 (CAN 11/500) · ELM327 v1.5</div>
+    </div>
+  </div>
+  <div class="status-pills">
+    <div class="mode-group" title="Switch live CAN polling speed profile">
+      <button class="mode-btn active" data-mode="turbo">TURBO</button>
+      <button class="mode-btn" data-mode="balanced">BALANCED</button>
+      <button class="mode-btn" data-mode="all">ALL 41</button>
+    </div>
+    <div class="pill" id="btConnPill" style="cursor:pointer" title="Tap to configure Bluetooth adapter (Android Head Unit)" onclick="openBtModal()"><span class="dot" id="connDot"></span><strong id="connText">Connecting...</strong></div>
+    <div class="pill">RPM: <strong id="rpmHzVal" style="color:#10b981">0.0</strong> Hz</div>
+    <div class="pill">Doors/Lts: <strong id="bodyHzVal" style="color:#38bdf8">0.0</strong> Hz</div>
+    <div class="pill">Rate: <strong id="frameFps">0.0</strong>/s</div>
+    <div class="pill" id="dtcHeaderPill" style="cursor:pointer" title="Jump to System Errors & DTC Scanner" onclick="document.getElementById('diagSection').scrollIntoView({behavior:'smooth'})">DTCs: <strong id="dtcHeaderVal">--</strong></div>
+    <div class="pill">IDs: <strong id="idCount">0</strong></div>
+  </div>
+</header>
+
+<main>
+  <!-- ROW 1: INSTRUMENT CLUSTER (M37 260 KM/H + 7-SPD AT + 7500 RPM VQ37VHR REDLINE) -->
+  <section class="cluster-grid">
+    <!-- SPEEDOMETER -->
+    <div class="card gauge-card">
+      <div class="card-title" style="width:100%">
+        <span>Vehicle Speed</span>
+        <span class="tag">0x354 / 0x355</span>
+      </div>
+      <svg class="gauge-svg" viewBox="0 0 260 220" id="speedGauge">
+        <defs>
+          <linearGradient id="speedGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="60%" stop-color="#818cf8"/>
+            <stop offset="100%" stop-color="#c084fc"/>
+          </linearGradient>
+        </defs>
+        <path id="speedBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
+        <path id="speedValArc" fill="none" stroke="url(#speedGrad)" stroke-width="14" stroke-linecap="round"/>
+        <g id="speedTicks"></g>
+        <g id="speedNeedle" transform="rotate(-135 130 130)">
+          <line x1="130" y1="130" x2="130" y2="38" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#818cf8" stroke-width="3"/>
+        </g>
+        <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="40" font-weight="800" id="speedDigital">0</text>
+        <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">KM/H</text>
+      </svg>
+      <div class="gauge-subrow">
+        <span>MPH: <strong id="speedMph">0.0</strong></span>
+        <span>Cruise: <strong id="cruiseVal">OFF</strong></span>
+      </div>
+    </div>
+
+    <!-- CENTER COCKPIT HUB -->
+    <div class="card hub-card">
+      <div class="turn-row">
+        <div class="turn-arrow" id="turnLeft" title="Left Turn Signal (0x60D)">&#9664;</div>
+        <div class="gear-box">
+          <div class="gear-current" id="gearBig">--</div>
+          <div class="gear-strip" id="gearStrip">
+            <div class="gear-pill" data-g="P">P</div>
+            <div class="gear-pill" data-g="R">R</div>
+            <div class="gear-pill" data-g="N">N</div>
+            <div class="gear-pill" data-g="D">D</div>
+            <div class="gear-pill" data-g="DS">DS</div>
+          </div>
+        </div>
+        <div class="turn-arrow" id="turnRight" title="Right Turn Signal (0x60D)">&#9654;</div>
+      </div>
+
+      <div class="odo-panel">
+        <span class="odo-label">ODOMETER · 0x5C5</span>
+        <div>
+          <span class="odo-value" id="odoVal">---,---</span>
+          <span class="odo-unit">km</span>
+        </div>
+      </div>
+
+      <div class="telltales">
+        <div class="lamp" id="lampIgn">IGN ON</div>
+        <div class="lamp" id="lampEng">VQ37 ON</div>
+        <div class="lamp" id="lampHandbrake">PARKBRAKE</div>
+        <div class="lamp" id="lampBrake">BRAKE LTS</div>
+        <div class="lamp" id="lampParkLt">SIDE LTS</div>
+        <div class="lamp" id="lampLowBeam">XENON LOW</div>
+        <div class="lamp" id="lampHighBeam">HIGH BEAM</div>
+        <div class="lamp" id="lampAc">A/C CLUTCH</div>
+      </div>
+
+      <div class="pedals">
+        <div class="bar-group">
+          <label><span>THROTTLE (0x180)</span><strong id="throttleText">0.0%</strong></label>
+          <div class="bar-track"><div class="bar-fill" id="throttleBar" style="width:0%; background:linear-gradient(90deg,#10b981,#38bdf8)"></div></div>
+        </div>
+        <div class="bar-group">
+          <label><span>BRAKE PRS (0x292)</span><strong id="brakeText">0</strong></label>
+          <div class="bar-track"><div class="bar-fill" id="brakeBar" style="width:0%; background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TACHOMETER (VQ37VHR 7,500 RPM Redline / 9,000 RPM Scale) -->
+    <div class="card gauge-card">
+      <div class="card-title" style="width:100%">
+        <span>VQ37VHR Tachometer</span>
+        <span class="tag">0x180 · 7500 REDLINE</span>
+      </div>
+      <svg class="gauge-svg" viewBox="0 0 260 220" id="rpmGauge">
+        <defs>
+          <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="68%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#ef4444"/>
+          </linearGradient>
+        </defs>
+        <path id="rpmBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
+        <path id="rpmRedArc" fill="none" stroke="rgba(239,68,68,0.42)" stroke-width="14" stroke-linecap="round"/>
+        <path id="rpmValArc" fill="none" stroke="url(#rpmGrad)" stroke-width="14" stroke-linecap="round"/>
+        <g id="rpmTicks"></g>
+        <g id="rpmNeedle" transform="rotate(-135 130 130)">
+          <line x1="130" y1="130" x2="130" y2="38" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#f43f5e" stroke-width="3"/>
+        </g>
+        <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="38" font-weight="800" id="rpmDigital">0</text>
+        <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">RPM</text>
+      </svg>
+      <div class="gauge-subrow">
+        <span>Load: <strong id="loadVal">0</strong></span>
+        <span>7AT Input: <strong id="transRpmVal">0</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 2: 2012 INFINITI M37 BLACK LIVE VEHICLE MODEL + STEERING + VITALS -->
+  <section class="mid-grid">
+    <!-- STUDIO-LIT 2012 INFINITI M37 BLACK -->
+    <div class="card">
+      <div class="card-title">
+        <span>2012 Infiniti M37 (Obsidian Black) — Doors, Lights &amp; Brakes</span>
+        <span class="tag">0x60D · 0x354 · 0x292</span>
+      </div>
+      <div class="car-stage">
+        <div class="wheel-col">
+          <div class="wheel-stat">
+            <div class="wl">FRONT LEFT</div>
+            <div class="ws" id="wFL">0.0 km/h</div>
+            <div class="wp" id="tFL">TPMS idle</div>
+          </div>
+          <div class="wheel-stat">
+            <div class="wl">REAR LEFT</div>
+            <div class="ws" id="wRL">0.0 km/h</div>
+            <div class="wp" id="tRL">TPMS idle</div>
+          </div>
+        </div>
+
+        <div class="m37-visual-wrap">
+          <!-- High-detail Obsidian Black 2012 Infiniti M37 (Y51) Top-Down Studio Model -->
+          <svg class="m37-svg" viewBox="0 0 260 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Obsidian Black metallic body paint -->
+              <linearGradient id="m37Body" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#05070c"/>
+                <stop offset="14%" stop-color="#1b2230"/>
+                <stop offset="28%" stop-color="#0c1018"/>
+                <stop offset="50%" stop-color="#222b3c"/>
+                <stop offset="72%" stop-color="#0c1018"/>
+                <stop offset="86%" stop-color="#1b2230"/>
+                <stop offset="100%" stop-color="#05070c"/>
+              </linearGradient>
+              <!-- Hood specular sculpted wave reflection (signature Y51 fenders) -->
+              <linearGradient id="m37HoodGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#334155" stop-opacity="0.55"/>
+                <stop offset="45%" stop-color="#0f172a" stop-opacity="0.15"/>
+                <stop offset="100%" stop-color="#475569" stop-opacity="0.35"/>
+              </linearGradient>
+              <!-- Dark tinted Infiniti glass -->
+              <linearGradient id="m37Glass" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="45%" stop-color="#050912"/>
+                <stop offset="100%" stop-color="#111a2c"/>
+              </linearGradient>
+              <!-- Chrome trim -->
+              <linearGradient id="m37Chrome" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="50%" stop-color="#e2e8f0"/>
+                <stop offset="100%" stop-color="#64748b"/>
+              </linearGradient>
+              <!-- Xenon HID Headlight Cone -->
+              <linearGradient id="xenonCone" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.85"/>
+                <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="highBeamCone" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+              </linearGradient>
+              <!-- Brake LED Rear Glow -->
+              <radialGradient id="brakeGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff2a2a" stop-opacity="0.95"/>
+                <stop offset="50%" stop-color="#ef4444" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+              </radialGradient>
+              <!-- Reverse White Glow -->
+              <radialGradient id="revGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#bae6fd" stop-opacity="0"/>
+              </radialGradient>
+              <!-- Turn Signal Amber Glow -->
+              <radialGradient id="amberGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="1"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+              <!-- Cabin interior warm glow visible when door opens -->
+              <linearGradient id="cabinGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.55"/>
+                <stop offset="50%" stop-color="#1e1b4b" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.55"/>
+              </linearGradient>
+            </defs>
+
+            <!-- HEADLIGHT CONES (Front) -->
+            <g id="svgLowBeams" class="light-glow" opacity="0">
+              <polygon points="78,56 32,-12 108,-12" fill="url(#xenonCone)"/>
+              <polygon points="182,56 152,-12 228,-12" fill="url(#xenonCone)"/>
+            </g>
+            <g id="svgHighBeams" class="light-glow" opacity="0">
+              <polygon points="82,56 18,-25 124,-25" fill="url(#highBeamCone)"/>
+              <polygon points="178,56 136,-25 242,-25" fill="url(#highBeamCone)"/>
+            </g>
+
+            <!-- BRAKE TAIL LIGHT BLOOM (Rear) -->
+            <g id="svgBrakeLights" class="light-glow" opacity="0">
+              <ellipse cx="78" cy="364" rx="34" ry="20" fill="url(#brakeGlow)"/>
+              <ellipse cx="182" cy="364" rx="34" ry="20" fill="url(#brakeGlow)"/>
+              <!-- Center High-Mount Stop Lamp (CHMSL) in rear glass -->
+              <rect x="108" y="302" width="44" height="5" rx="2.5" fill="#ff3b3b" filter="drop-shadow(0 0 8px #ef4444)"/>
+            </g>
+
+            <!-- PARKING TAIL LIGHTS (Subtle Red Glow) -->
+            <g id="svgTailParking" class="light-glow" opacity="0">
+              <path d="M62,344 Q74,358 96,356" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M198,344 Q186,358 164,356" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- REVERSE LAMPS (When in Gear R) -->
+            <g id="svgReverseLights" class="light-glow" opacity="0">
+              <ellipse cx="96" cy="360" rx="16" ry="12" fill="url(#revGlow)"/>
+              <ellipse cx="164" cy="360" rx="16" ry="12" fill="url(#revGlow)"/>
+              <rect x="88" y="352" width="14" height="4" rx="2" fill="#fff"/>
+              <rect x="158" y="352" width="14" height="4" rx="2" fill="#fff"/>
+            </g>
+
+            <!-- GROUND CONTACT SHADOW -->
+            <ellipse cx="130" cy="208" rx="76" ry="164" fill="rgba(0,0,0,0.68)"/>
+
+            <!-- 4 WHEELS (Tucked into sculpted M37 arches) -->
+            <rect x="51" y="92" width="13" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+            <rect x="196" y="92" width="13" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+            <rect x="51" y="268" width="13" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+            <rect x="196" y="268" width="13" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+
+            <!-- UNDER-BODY CABIN REVEAL (Glows warm amber if any door opens) -->
+            <rect id="svgCabinReveal" x="62" y="148" width="136" height="128" rx="14" fill="url(#cabinGlow)" opacity="0" class="light-glow"/>
+
+            <!-- MAIN SCULPTED 2012 INFINITI M37 (Y51) OBSIDIAN BLACK CHASSIS -->
+            <path d="M84,48
+                     Q130,36 176,48
+                     Q194,54 200,76
+                     C204,96 205,120 202,144
+                     L201,258
+                     C205,280 204,312 197,334
+                     Q190,354 172,358
+                     Q130,365 88,358
+                     Q70,354 63,334
+                     C56,312 55,280 59,258
+                     L58,144
+                     C55,120 56,96 60,76
+                     Q66,54 84,48 Z"
+                  fill="url(#m37Body)" stroke="#334155" stroke-width="1.8"/>
+
+            <!-- SIGNATURE Y51 INFINITI DOUBLE-ARCH CHROME FRONT GRILLE -->
+            <path d="M98,46 Q130,39 162,46 Q154,52 130,51 Q106,52 98,46 Z" fill="#090d14" stroke="url(#m37Chrome)" stroke-width="1.5"/>
+
+            <!-- SCULPTED M37 HOOD & WAVE FENDER CREASES -->
+            <path d="M72,66 Q76,105 78,142 Q130,130 182,142 Q184,105 188,66 Q130,52 72,66 Z" fill="url(#m37HoodGloss)"/>
+            <path d="M88,60 C92,92 94,116 96,136" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.3"/>
+            <path d="M172,60 C168,92 166,116 164,136" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.3"/>
+            <!-- Signature Y51 Fender Bulge Highlights -->
+            <path d="M64,74 C60,104 61,124 66,144" fill="none" stroke="rgba(226,232,240,0.22)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M196,74 C200,104 199,124 194,144" fill="none" stroke="rgba(226,232,240,0.22)" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- FRONT XENON HEADLIGHT HOUSINGS -->
+            <path id="hlLensL" d="M65,68 Q75,52 94,52 Q84,65 69,74 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+            <path id="hlLensR" d="M195,68 Q185,52 166,52 Q176,65 191,74 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+
+            <!-- WINDSHIELD -->
+            <path d="M77,140 Q130,126 183,140 L174,180 Q130,173 86,180 Z" fill="url(#m37Glass)" stroke="#475569" stroke-width="1.4"/>
+            <!-- Windshield glass reflection -->
+            <path d="M90,144 Q112,139 135,141 L126,172 Q106,171 92,174 Z" fill="rgba(255,255,255,0.05)"/>
+
+            <!-- ROOF PANEL + TINTED MOONROOF -->
+            <path d="M86,180 Q130,174 174,180 L172,262 Q130,267 88,262 Z" fill="#0d1320" stroke="#334155" stroke-width="1.2"/>
+            <rect x="96" y="186" width="68" height="36" rx="6" fill="#04070d" stroke="#334155" stroke-width="1.2"/>
+            <path d="M102,190 L132,190 L118,218 L100,218 Z" fill="rgba(148,163,184,0.07)"/>
+            <!-- Roof specular lines -->
+            <line x1="89" y1="184" x2="89" y2="258" stroke="rgba(226,232,240,0.18)" stroke-width="1.5"/>
+            <line x1="171" y1="184" x2="171" y2="258" stroke="rgba(226,232,240,0.18)" stroke-width="1.5"/>
+            <!-- Shark fin antenna -->
+            <path d="M128,248 L130,236 L132,248 Z" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/>
+
+            <!-- REAR WINDOW -->
+            <path d="M88,262 Q130,267 172,262 L180,304 Q130,312 80,304 Z" fill="url(#m37Glass)" stroke="#475569" stroke-width="1.4"/>
+
+            <!-- REAR TRUNK DECKLID (Articulates open when trunk opens!) -->
+            <g id="svgTrunkGroup" class="m37-trunk">
+              <path d="M80,305 Q130,313 180,305 L188,342 Q130,356 72,342 Z" fill="#101726" stroke="#334155" stroke-width="1.4"/>
+              <!-- Chrome trunk lip finisher (signature M37) -->
+              <path d="M96,345 Q130,351 164,345" fill="none" stroke="url(#m37Chrome)" stroke-width="2" stroke-linecap="round"/>
+              <line id="svgTrunkEdge" x1="88" y1="354" x2="172" y2="354" stroke="#10b981" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+            </g>
+
+            <!-- REAR LED TAIL LIGHT CLUSTERS -->
+            <path id="tlLensL" d="M64,332 Q72,350 96,353 L98,344 Q78,341 72,328 Z" fill="#450a0a" stroke="#7f1d1d" stroke-width="1"/>
+            <path id="tlLensR" d="M196,332 Q188,350 164,353 L162,344 Q182,341 188,328 Z" fill="#450a0a" stroke="#7f1d1d" stroke-width="1"/>
+            <!-- Dual chrome exhaust tips -->
+            <rect x="82" y="357" width="12" height="5" rx="2" fill="url(#m37Chrome)"/>
+            <rect x="166" y="357" width="12" height="5" rx="2" fill="url(#m37Chrome)"/>
+
+            <!-- ARTICULATING OBSIDIAN BLACK DOORS (4 individual sculpted door panels!) -->
+            <!-- FRONT LEFT (DRIVER) DOOR + SIDE MIRROR -->
+            <g id="svgDoorFL" class="m37-door" style="transform-origin: 60px 144px;">
+              <path d="M58,144 L66,146 L68,208 L59,208 Z" fill="#151d2d" stroke="#64748b" stroke-width="1.3"/>
+              <!-- Chrome window surround -->
+              <line x1="66" y1="150" x2="67" y2="206" stroke="url(#m37Chrome)" stroke-width="1.2"/>
+              <!-- Side mirror + turn signal repeater -->
+              <path d="M58,150 L44,154 L46,162 L59,160 Z" fill="#111827" stroke="#64748b" stroke-width="1"/>
+              <circle id="sigMirL" cx="48" cy="156" r="2.2" fill="#334155"/>
+              <!-- Door status LED edge -->
+              <line id="edgeFL" x1="58" y1="146" x2="58" y2="206" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- FRONT RIGHT (PASSENGER) DOOR + SIDE MIRROR -->
+            <g id="svgDoorFR" class="m37-door" style="transform-origin: 200px 144px;">
+              <path d="M202,144 L194,146 L192,208 L201,208 Z" fill="#151d2d" stroke="#64748b" stroke-width="1.3"/>
+              <line x1="194" y1="150" x2="193" y2="206" stroke="url(#m37Chrome)" stroke-width="1.2"/>
+              <path d="M202,150 L216,154 L214,162 L201,160 Z" fill="#111827" stroke="#64748b" stroke-width="1"/>
+              <circle id="sigMirR" cx="212" cy="156" r="2.2" fill="#334155"/>
+              <line id="edgeFR" x1="202" y1="146" x2="202" y2="206" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- REAR LEFT DOOR -->
+            <g id="svgDoorRL" class="m37-door" style="transform-origin: 59px 212px;">
+              <path d="M59,212 L68,212 L70,270 L60,268 Z" fill="#151d2d" stroke="#64748b" stroke-width="1.3"/>
+              <line x1="68" y1="214" x2="69" y2="266" stroke="url(#m37Chrome)" stroke-width="1.2"/>
+              <line id="edgeRL" x1="59" y1="214" x2="59" y2="266" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- REAR RIGHT DOOR -->
+            <g id="svgDoorRR" class="m37-door" style="transform-origin: 201px 212px;">
+              <path d="M201,212 L192,212 L190,270 L200,268 Z" fill="#151d2d" stroke="#64748b" stroke-width="1.3"/>
+              <line x1="192" y1="214" x2="191" y2="266" stroke="url(#m37Chrome)" stroke-width="1.2"/>
+              <line id="edgeRR" x1="201" y1="214" x2="201" y2="266" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- FRONT & REAR TURN SIGNAL GLOWS -->
+            <g id="svgTurnL" opacity="0">
+              <circle cx="67" cy="66" r="11" fill="url(#amberGlow)"/>
+              <circle cx="66" cy="342" r="11" fill="url(#amberGlow)"/>
+              <circle cx="48" cy="156" r="8" fill="url(#amberGlow)"/>
+            </g>
+            <g id="svgTurnR" opacity="0">
+              <circle cx="193" cy="66" r="11" fill="url(#amberGlow)"/>
+              <circle cx="194" cy="342" r="11" fill="url(#amberGlow)"/>
+              <circle cx="212" cy="156" r="8" fill="url(#amberGlow)"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="wheel-col">
+          <div class="wheel-stat">
+            <div class="wl">FRONT RIGHT</div>
+            <div class="ws" id="wFR">0.0 km/h</div>
+            <div class="wp" id="tFR">TPMS idle</div>
+          </div>
+          <div class="wheel-stat">
+            <div class="wl">REAR RIGHT</div>
+            <div class="ws" id="wRR">0.0 km/h</div>
+            <div class="wp" id="tRR">TPMS idle</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="door-badges">
+        <span class="door-chip" id="chipFL">FL: Closed</span>
+        <span class="door-chip" id="chipFR">FR: Closed</span>
+        <span class="door-chip" id="chipRL">RL: Closed</span>
+        <span class="door-chip" id="chipRR">RR: Closed</span>
+        <span class="door-chip" id="chipTrunk">Trunk: Closed</span>
+        <span class="door-chip" id="chipBrake">Brakes: OFF</span>
+      </div>
+    </div>
+
+    <!-- STEERING ANGLE & DYNAMICS -->
+    <div class="card">
+      <div class="card-title">
+        <span>Steering &amp; Dynamics</span>
+        <span class="tag">0x002 · 0x292</span>
+      </div>
+      <div class="steer-wrap">
+        <svg class="steer-svg" id="steerSvg" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="66" fill="none" stroke="#1e293b" stroke-width="14"/>
+          <circle cx="80" cy="80" r="66" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-dasharray="14 400" stroke-dashoffset="7"/>
+          <rect x="76" y="8" width="8" height="14" rx="3" fill="#ef4444"/>
+          <line x1="20" y1="78" x2="140" y2="78" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
+          <line x1="80" y1="80" x2="80" y2="142" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="80" cy="80" r="22" fill="#0c1220" stroke="#475569" stroke-width="3"/>
+          <!-- Mini Infiniti mark in wheel center -->
+          <ellipse cx="80" cy="80" rx="11" ry="6" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+          <path d="M74,84 L80,76 L86,84" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+        </svg>
+        <div class="steer-readout" id="steerDeg">0.0&deg;</div>
+        <div class="steer-meta">
+          <span>Rate: <strong id="steerRate">0.0</strong>&deg;/s</span>
+          <span>Accel: <strong id="accelG">0.00</strong> g</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VITALS / ELECTRICAL / THERMAL / HVAC -->
+    <div class="card">
+      <div class="card-title">
+        <span>Electrical, Thermal &amp; Climate</span>
+        <span class="tag">ATRV · 0x551 · 0x54C · 0x54B</span>
+      </div>
+      <div class="vitals-grid">
+        <div class="metric-tile">
+          <div class="ml"><span>12V Battery / Alt</span><span id="voltBadge" style="color:var(--emerald)">--</span></div>
+          <div class="mv"><span id="voltVal">--.-</span><small>V</small></div>
+          <div class="bar-track"><div class="bar-fill" id="voltBar" style="width:0%; background:var(--emerald)"></div></div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="ml"><span>Coolant Temp</span><span>0x551</span></div>
+          <div class="mv"><span id="coolantVal">--</span><small>&deg;C</small></div>
+          <div class="bar-track"><div class="bar-fill" id="coolantBar" style="width:0%; background:var(--cyan)"></div></div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="ml"><span>Outside Ambient</span><span>0x54C</span></div>
+          <div class="mv"><span id="ambientVal">--.-</span><small>&deg;C</small></div>
+          <div class="ms" id="ambientSub">Exterior sensor</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="ml"><span>HVAC / Blower</span><span>0x54B</span></div>
+          <div class="mv"><span id="hvacVal">--</span></div>
+          <div class="ms" id="hvacSub">A/C Clutch: OFF</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="ml"><span>Fuel Pulse / ECM</span><span>0x580</span></div>
+          <div class="mv"><span id="fuelPulseVal">0</span><small>cnt</small></div>
+          <div class="ms">ECM Byte1: <strong id="ecmByte1">--</strong></div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="ml"><span>Power / Security</span><span>0x60D · 0x358</span></div>
+          <div class="mv" style="font-size:17px" id="pwrState">--</div>
+          <div class="ms" id="warnState">Oil OK · TCS OK</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 3: SYSTEM ERRORS (8-ECU DTC SCANNER) + OBD-II CONTROLS & ACTIVE TESTS -->
+  <section class="diag-grid" id="diagSection">
+    <!-- SYSTEM ERRORS & 8-ECU DTC SCANNER -->
+    <div class="card">
+      <div class="card-title">
+        <span>System Errors &amp; 12-ECU Fault Scanner (incl. SRS Airbag)</span>
+        <span class="tag" id="lastScanTag">Not scanned yet</span>
+      </div>
+
+      <!-- Always-on Live CAN Health Alerts -->
+      <div class="live-alerts" id="liveAlertsStrip">
+        <span class="alert-badge">Live CAN Monitors: OK</span>
+      </div>
+
+      <!-- Scan & Clear Controls -->
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px">
+        <button class="btn-primary" id="btnScanDtcs">Scan All 12 ECUs</button>
+        <button class="btn-danger" id="btnClearAllDtcs">Clear All Fault Codes</button>
+        <span style="font-family:var(--mono); font-size:11px; color:var(--muted)" id="scanStatusText">Scans ECM, 7AT, SRS Airbag, ABS/VDC, Cluster, HVAC, BCM, EPS, IPDM, I-Key, AFS &amp; Sonar</span>
+      </div>
+
+      <!-- 12-ECU Status Grid -->
+      <div class="ecu-grid" id="ecuGrid">
+        <div class="ecu-card"><div class="ecu-head"><span>7E0</span><span>ECM</span></div><div class="ecu-name">VQ37VHR Engine</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>7E1</span><span>TCM</span></div><div class="ecu-name">7-Speed AT</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>752</span><span>SRS</span></div><div class="ecu-name">Airbag Control</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>740</span><span>ABS</span></div><div class="ecu-name">ABS / VDC</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>743</span><span>MTR</span></div><div class="ecu-name">Cluster Meter</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>744</span><span>HVAC</span></div><div class="ecu-name">Auto Climate</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>745</span><span>BCM</span></div><div class="ecu-name">Body Control</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>747</span><span>EPS</span></div><div class="ecu-name">Steering / EPS</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>74D</span><span>IPDM</span></div><div class="ecu-name">IPDM E/R Relays</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>710</span><span>IKEY</span></div><div class="ecu-name">I-Key / Lock</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>74F</span><span>AFS</span></div><div class="ecu-name">AFS / Memory</div><div class="ecu-stat">Ready to scan</div></div>
+        <div class="ecu-card"><div class="ecu-head"><span>754</span><span>AVM</span></div><div class="ecu-name">Sonar / Camera</div><div class="ecu-stat">Ready to scan</div></div>
+      </div>
+
+      <!-- Detailed Fault Code List -->
+      <div class="dtc-list" id="dtcList">
+        <div style="font-family:var(--mono); font-size:12px; color:var(--muted); padding:8px 2px">
+          Click <strong>Scan All 12 ECUs</strong> to read stored &amp; active fault codes across every module including SRS Airbag.
+        </div>
+      </div>
+    </div>
+
+    <!-- OBD-II VEHICLE CONTROLS & ACTIVE TESTS (Verified Y51 30 <lid> 20 <val>!) -->
+    <div class="card">
+      <div class="card-title">
+        <span>Infiniti M37 Verified Active Tests (Y51 CONSULT)</span>
+        <span class="tag" id="safetyLockTag" style="color:#34d399; border-color:rgba(16,185,129,0.4)">PARKED · READY</span>
+      </div>
+
+      <div class="action-grid">
+        <button class="act-btn" data-action="flash_highbeams">
+          <span>&#9728; Flash High Beams</span>
+          <span class="sub">BCM 745 · 30 3B 20 02 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="flash_lowbeams">
+          <span>&#128294; Flash Xenon Low</span>
+          <span class="sub">BCM 745 · 30 3B 20 01 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="flash_fogs">
+          <span>&#127787; Flash Front Fogs</span>
+          <span class="sub">BCM 745 · 30 3D 20 01 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="flash_tail">
+          <span>&#128308; Flash Tail / Parking</span>
+          <span class="sub">BCM 745 · 30 3A 20 01 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="turn_left">
+          <span>&#9664; Left Turn Signal</span>
+          <span class="sub">BCM 745 · 30 2F 20 02 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="turn_right">
+          <span>&#9654; Right Turn Signal</span>
+          <span class="sub">BCM 745 · 30 2F 20 01 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="wipers_lo">
+          <span>&#127783; Wipers Sweep (LO)</span>
+          <span class="sub">BCM 745 · 30 45 20 02 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="dash_chime">
+          <span>&#128276; Dashboard Chime</span>
+          <span class="sub">BCM 745 · 30 10 20 01 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="ipdm_defogger">
+          <span>&#9832; Rear Defogger</span>
+          <span class="sub">IPDM 74D · 30 0A 20 01 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="ipdm_fan">
+          <span>&#127744; Cooling Fan (MID)</span>
+          <span class="sub">IPDM 74D · 30 09 20 02 &#10003;</span>
+        </button>
+        <button class="act-btn" data-action="lock_doors">
+          <span>&#128274; Door Lock (0x1C)</span>
+          <span class="sub">BCM 745 · 30 1C 20 01</span>
+        </button>
+        <button class="act-btn" data-action="unlock_doors">
+          <span>&#128275; Door Unlock (0x1C)</span>
+          <span class="sub">BCM 745 · 30 1C 20 02</span>
+        </button>
+      </div>
+
+      <div class="card-title" style="margin-top:6px; margin-bottom:8px">
+        <span>Custom ECU / CONSULT Command Console</span>
+      </div>
+      <div class="raw-console">
+        <select class="raw-select" id="rawEcuSelect">
+          <option value="745">745 BCM</option>
+          <option value="74D">74D IPDM</option>
+          <option value="752">752 SRS Airbag</option>
+          <option value="744">744 HVAC</option>
+          <option value="743">743 Meter</option>
+          <option value="7E0">7E0 ECM</option>
+          <option value="7E1">7E1 TCM</option>
+          <option value="740">740 ABS</option>
+          <option value="747">747 EPS</option>
+          <option value="710">710 I-Key</option>
+          <option value="74F">74F AFS</option>
+          <option value="754">754 Sonar</option>
+          <option value="7DF">7DF All</option>
+        </select>
+        <input class="raw-input" id="rawHexInput" placeholder="Hex cmd (e.g. 1902FF)" value="1902FF">
+        <label style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11px;color:var(--muted);cursor:pointer">
+          <input type="checkbox" id="rawSessionChk" checked> 10C0
+        </label>
+        <button class="btn-primary" id="btnSendRaw" style="padding:6px 12px">Send</button>
+      </div>
+
+      <div class="action-log" id="actionLog">
+        <div class="info">[READY] Stationary safety interlock active. Commands pause CAN stream briefly and auto-resume.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 4: REAL-TIME TELEMETRY CHART -->
+  <section class="card">
+    <div class="card-title">
+      <span>Live Telemetry Stream (Rolling History)</span>
+      <div class="chart-legend">
+        <span class="leg-item"><span class="leg-swatch" style="background:#f43f5e"></span>RPM</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#38bdf8"></span>Speed (km/h)</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#10b981"></span>Voltage (V)</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#a855f7"></span>Throttle (%)</span>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="liveChart"></canvas>
+    </div>
+  </section>
+
+  <!-- ROW 4: ALL LIVE CAN BUS IDs INSPECTOR -->
+  <section class="card">
+    <div class="can-toolbar">
+      <div class="card-title" style="margin:0">
+        <span>Live CAN Bus Matrix — 2012 Infiniti M37 (All Captured IDs)</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+        <input type="text" class="can-search" id="canSearch" placeholder="Filter CAN ID or module (e.g. 60D, door)...">
+        <button class="btn-toggle" id="btnChangedOnly">Changed Only</button>
+      </div>
+    </div>
+    <div class="can-table-wrap">
+      <table class="can-table">
+        <thead>
+          <tr>
+            <th style="width:82px">CAN ID</th>
+            <th style="width:46px">DLC</th>
+            <th>Payload Bytes (live diff highlighted)</th>
+            <th style="width:270px">Module / Decoded Signal</th>
+            <th style="width:74px">Count</th>
+            <th style="width:74px">Age</th>
+          </tr>
+        </thead>
+        <tbody id="canTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Android Head-Unit Bluetooth Adapter Picker Modal -->
+<div class="bt-modal-bg" id="btModalBg">
+  <div class="bt-modal">
+    <div class="card-title" style="margin-bottom:10px">
+      <span>Bluetooth OBD-II Adapter (Head Unit)</span>
+      <button class="btn-toggle" onclick="closeBtModal()">Close</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input class="raw-input" id="btMacInput" placeholder="MAC (e.g. 7B:B7:10:07:15:04)" value="7B:B7:10:07:15:04">
+      <select class="raw-select" id="btTypeSelect">
+        <option value="auto">Auto (BLE + SPP)</option>
+        <option value="ble">BLE Only (KONNWEI)</option>
+        <option value="spp">Classic SPP Only</option>
+      </select>
+      <button class="btn-primary" onclick="connectBtManual()" style="padding:6px 12px">Connect</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:var(--mono);font-size:11px;color:var(--muted)" id="btScanMsg">Paired &amp; nearby BLE adapters:</span>
+      <button class="btn-toggle" onclick="scanBtDevices()">Scan Bluetooth</button>
+    </div>
+    <div class="bt-dev-list" id="btDevList">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);padding:8px">Tap "Scan Bluetooth" to list paired &amp; nearby BLE OBD adapters.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CAN_MAP = {
+  "002": "Steering Angle Sensor (Angle & Rate)",
+  "160": "VQ37VHR ECM Fast Frame",
+  "174": "7-Speed AT Transmission Status",
+  "176": "7-Speed AT Input/Output RPM",
+  "177": "Transmission Control Flags",
+  "180": "ECM Engine RPM, Load & Throttle Pedal",
+  "182": "ECM Torque / Idle Control",
+  "1F9": "ECM Engine Running, A/C Clutch & RPM",
+  "215": "Chassis / Powertrain Control",
+  "216": "Chassis / Aux Status",
+  "245": "Engine Torque / Dual Throttle Body",
+  "280": "ABS / Wheel Dynamics",
+  "284": "ABS Front Wheel Speeds (FR, FL, Veh)",
+  "285": "ABS Rear Wheel Speeds (RR, RL)",
+  "292": "ABS/VDC Brake Pressure & G-Sensor",
+  "2DE": "Powertrain / Steering Assist",
+  "351": "Meter / Cluster Aux Status",
+  "354": "ABS Vehicle Speed, Brake Switch & TCS",
+  "355": "Cluster Dual Speed (km/h & mph)",
+  "358": "BCM Key, Blower, Locks & Oil Status",
+  "35D": "BCM Wipers & Stalk Switches",
+  "385": "TPMS Tire Pressures (FL, FR, RL, RR)",
+  "421": "7AT Shifter / Gear Position",
+  "525": "Infiniti Audio / Infotainment",
+  "540": "Cluster / Comfort Status 0",
+  "541": "Cluster / Comfort Status 1",
+  "542": "Cluster / Comfort Status 2",
+  "545": "Cluster / Trip & Meter Info",
+  "54A": "Dual-Zone HVAC Control A",
+  "54B": "Dual-Zone HVAC Blower & State",
+  "54C": "Climate / Outside Ambient Temperature",
+  "54D": "HVAC / Air Distribution",
+  "54E": "Cluster / Fuel & Aux",
+  "551": "ECM Coolant Temp & Cruise Speed",
+  "560": "Instrument Cluster Rolling Counter",
+  "580": "ECM Fuel Consumption Pulse & Temp",
+  "5B0": "BCM / Gateway Status",
+  "5C5": "Instrument Cluster Odometer & Handbrake",
+  "60D": "BCM Doors, Trunk, Lights, Turns & IGN",
+  "625": "IPDM Power Distribution & Headlights",
+  "6E2": "TPMS / Auxiliary Slow Telemetry"
+};
+
+function polar(cx, cy, r, deg) {
+  const rad = (deg - 90) * Math.PI / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+function arcPath(cx, cy, r, startDeg, endDeg) {
+  const s = polar(cx, cy, r, startDeg);
+  const e = polar(cx, cy, r, endDeg);
+  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+}
+
+function initGauge(bgId, ticksId, maxVal, majorStep, minorDiv, labelDiv, redStart) {
+  document.getElementById(bgId).setAttribute("d", arcPath(130, 130, 98, -135, 135));
+  const g = document.getElementById(ticksId);
+  g.innerHTML = "";
+  const totalMinor = (maxVal / majorStep) * minorDiv;
+  for (let i = 0; i <= totalMinor; i++) {
+    const frac = i / totalMinor;
+    const deg = -135 + frac * 270;
+    const isMajor = (i % minorDiv === 0);
+    const p1 = polar(130, 130, isMajor ? 82 : 86, deg);
+    const p2 = polar(130, 130, 91, deg);
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("x1", p1.x); ln.setAttribute("y1", p1.y);
+    ln.setAttribute("x2", p2.x); ln.setAttribute("y2", p2.y);
+    ln.setAttribute("stroke", isMajor ? "#94a3b8" : "rgba(148,163,184,0.32)");
+    ln.setAttribute("stroke-width", isMajor ? "2" : "1.2");
+    g.appendChild(ln);
+
+    if (isMajor) {
+      const val = (i / minorDiv) * majorStep;
+      const pt = polar(130, 130, 68, deg);
+      const tx = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      tx.setAttribute("x", pt.x); tx.setAttribute("y", pt.y + 4);
+      tx.setAttribute("text-anchor", "middle");
+      tx.setAttribute("fill", (redStart && val >= redStart) ? "#f87171" : "#94a3b8");
+      tx.setAttribute("font-size", "11");
+      tx.setAttribute("font-family", "ui-monospace, monospace");
+      tx.setAttribute("font-weight", "700");
+      tx.textContent = labelDiv ? (val / labelDiv) : val;
+      g.appendChild(tx);
+    }
+  }
+}
+
+// 2012 Infiniti M37: 260 km/h Speedo + 9000 RPM Tach (7500 RPM Redline)
+initGauge("speedBgArc", "speedTicks", 260, 20, 2, 1, null);
+initGauge("rpmBgArc", "rpmTicks", 9000, 1000, 2, 1000, 7500);
+document.getElementById("rpmRedArc").setAttribute("d", arcPath(130, 130, 98, -135 + (7500/9000)*270, 135));
+
+const anim = { speed: 0, speedTgt: 0, rpm: 0, rpmTgt: 0 };
+function renderGauges() {
+  anim.speed += (anim.speedTgt - anim.speed) * 0.52;
+  anim.rpm   += (anim.rpmTgt - anim.rpm) * 0.54;
+
+  const sFrac = Math.max(0, Math.min(1, anim.speed / 260));
+  const sDeg = -135 + sFrac * 270;
+  document.getElementById("speedNeedle").setAttribute("transform", `rotate(${sDeg.toFixed(1)} 130 130)`);
+  document.getElementById("speedValArc").setAttribute("d", sFrac > 0.002 ? arcPath(130, 130, 98, -135, sDeg) : "");
+
+  const rFrac = Math.max(0, Math.min(1, anim.rpm / 9000));
+  const rDeg = -135 + rFrac * 270;
+  document.getElementById("rpmNeedle").setAttribute("transform", `rotate(${rDeg.toFixed(1)} 130 130)`);
+  document.getElementById("rpmValArc").setAttribute("d", rFrac > 0.002 ? arcPath(130, 130, 98, -135, rDeg) : "");
+
+  requestAnimationFrame(renderGauges);
+}
+requestAnimationFrame(renderGauges);
+
+// Live rolling chart
+const history = [];
+const MAX_POINTS = 140;
+const canvas = document.getElementById("liveChart");
+const ctx = canvas.getContext("2d");
+
+function drawChart() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+  }
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.strokeStyle = "rgba(148,163,184,0.1)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 3; i++) {
+    const y = (h / 4) * i;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  if (history.length < 2) return;
+
+  function plot(getter, minV, maxV, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2 * dpr;
+    ctx.beginPath();
+    for (let i = 0; i < history.length; i++) {
+      const x = (i / (MAX_POINTS - 1)) * w;
+      const v = getter(history[i]);
+      const norm = Math.max(0, Math.min(1, (v - minV) / (maxV - minV)));
+      const y = h - 8 * dpr - norm * (h - 16 * dpr);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  plot(p => p.rpm, 0, 7500, "#f43f5e");
+  plot(p => p.speed, 0, 180, "#38bdf8");
+  plot(p => p.volt, 10, 16, "#10b981");
+  plot(p => p.throttle, 0, 100, "#a855f7");
+}
+
+// Mode switcher buttons
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const m = btn.dataset.mode;
+    fetch("/api/mode?m=" + encodeURIComponent(m)).catch(() => {});
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  });
+});
+
+// Raw CAN diff tracking
+const prevBytes = {};
+const byteFlashUntil = {};
+let changedOnly = false;
+document.getElementById("btnChangedOnly").addEventListener("click", (e) => {
+  changedOnly = !changedOnly;
+  e.target.classList.toggle("active", changedOnly);
+  if (lastState) renderCanTable(lastState.frames || []);
+});
+document.getElementById("canSearch").addEventListener("input", () => {
+  if (lastState) renderCanTable(lastState.frames || []);
+});
+
+function setLamp(id, on, cls) {
+  document.getElementById(id).className = "lamp" + (on ? (" " + cls) : "");
+}
+
+function setM37Door(groupId, edgeId, chipId, label, isOpen, side) {
+  const grp = document.getElementById(groupId);
+  const edge = document.getElementById(edgeId);
+  const chip = document.getElementById(chipId);
+  if (side === "T") {
+    grp.classList.toggle("open-trunk", isOpen);
+    edge.setAttribute("stroke", isOpen ? "#ef4444" : "#10b981");
+    edge.setAttribute("opacity", isOpen ? "1" : "0.5");
+  } else {
+    grp.classList.toggle(side === "L" ? "open-left" : "open-right", isOpen);
+    edge.setAttribute("stroke", isOpen ? "#ef4444" : "#10b981");
+  }
+  chip.className = "door-chip" + (isOpen ? " open" : "");
+  chip.textContent = label + (isOpen ? ": OPEN" : ": Closed");
+}
+
+let lastState = null;
+let lastTableRender = 0;
+
+function renderCanTable(frames) {
+  const now = performance.now();
+  const q = document.getElementById("canSearch").value.trim().toLowerCase();
+  const tbody = document.getElementById("canTableBody");
+  let html = "";
+
+  for (const f of frames) {
+    const bytes = f.hex ? f.hex.split(" ") : [];
+    const old = prevBytes[f.id] || [];
+    let anyChanged = false;
+    if (!byteFlashUntil[f.id]) byteFlashUntil[f.id] = [];
+
+    for (let i = 0; i < bytes.length; i++) {
+      if (old.length > i && old[i] !== bytes[i]) {
+        byteFlashUntil[f.id][i] = now + 900;
+        anyChanged = true;
+      } else if ((byteFlashUntil[f.id][i] || 0) > now) {
+        anyChanged = true;
+      }
+    }
+    prevBytes[f.id] = bytes;
+
+    const desc = CAN_MAP[f.id] || "Vehicle CAN Frame";
+    if (q && !f.id.toLowerCase().includes(q) && !desc.toLowerCase().includes(q)) continue;
+    if (changedOnly && !anyChanged) continue;
+
+    let chips = "";
+    for (let i = 0; i < bytes.length; i++) {
+      const hot = (byteFlashUntil[f.id][i] || 0) > now;
+      chips += `<span class="byte-chip${hot ? " changed" : ""}">${bytes[i]}</span>`;
+    }
+    const ageStr = f.ageMs < 1000 ? `${f.ageMs}ms` : `${(f.ageMs / 1000).toFixed(1)}s`;
+    html += `<tr>
+      <td class="can-id">0x${f.id}</td>
+      <td>${f.dlc}</td>
+      <td><div class="byte-row">${chips}</div></td>
+      <td class="can-desc">${desc}</td>
+      <td>${f.count}</td>
+      <td style="color:${f.ageMs > 3000 ? '#f59e0b' : '#8b9bb4'}">${ageStr}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = html || `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px">Waiting for CAN frames...</td></tr>`;
+}
+
+function applyState(st) {
+  lastState = st;
+  if (st.android) isAndroidApp = true;
+  const m = st.metrics || {};
+
+  // Header status
+  const dot = document.getElementById("connDot");
+  dot.className = "dot " + (st.connected ? "live" : "err");
+  document.getElementById("connText").textContent = st.connected ? "LIVE · " + st.device : st.status;
+  document.getElementById("subLine").textContent = `${st.device} (${st.mac}) · ${st.protocol} · ${st.adapter}`;
+  document.getElementById("frameFps").textContent = (st.fps || 0).toFixed(1);
+  document.getElementById("rpmHzVal").textContent = (st.rpmHz || 0).toFixed(1);
+  document.getElementById("bodyHzVal").textContent = (st.bodyHz || 0).toFixed(1);
+  document.getElementById("idCount").textContent = (st.frames || []).length;
+  if (st.mode) {
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === st.mode));
+  }
+
+  // Speed & RPM
+  const speed = Number(m.speedKmh || 0);
+  const rpm = Number(m.rpm || 0);
+  anim.speedTgt = speed;
+  anim.rpmTgt = rpm;
+  document.getElementById("speedDigital").textContent = Math.round(speed);
+  document.getElementById("speedMph").textContent = Number(m.speedMph || 0).toFixed(1);
+  document.getElementById("cruiseVal").textContent = m.cruiseSetKmh > 0 ? (m.cruiseSetKmh + " km/h") : "OFF";
+  document.getElementById("rpmDigital").textContent = Math.round(rpm);
+  document.getElementById("loadVal").textContent = m.engineLoadRaw || 0;
+  document.getElementById("transRpmVal").textContent = m.transRpm || 0;
+
+  // Gear
+  const gear = m.gear || "--";
+  document.getElementById("gearBig").textContent = gear;
+  document.querySelectorAll("#gearStrip .gear-pill").forEach(el => {
+    const match = (el.dataset.g === gear) || (el.dataset.g === "DS" && gear.startsWith("M"));
+    el.classList.toggle("active", match);
+  });
+
+  // Odometer
+  const odo = Number(m.odometerKm || 0);
+  document.getElementById("odoVal").textContent = odo > 0 ? odo.toLocaleString() : "---,---";
+
+  // Lights, Brakes, Reverse & Turn Signals on the 2012 Infiniti M37 model
+  const lt = m.lights || {};
+  const braking = !!m.brakePedal;
+  const inReverse = (gear === "R");
+
+  document.getElementById("turnLeft").classList.toggle("on", !!lt.turnLeft);
+  document.getElementById("turnRight").classList.toggle("on", !!lt.turnRight);
+
+  const tL = document.getElementById("svgTurnL");
+  const tR = document.getElementById("svgTurnR");
+  tL.setAttribute("opacity", lt.turnLeft ? "1" : "0");
+  tL.classList.toggle("turn-blink", !!lt.turnLeft);
+  tR.setAttribute("opacity", lt.turnRight ? "1" : "0");
+  tR.classList.toggle("turn-blink", !!lt.turnRight);
+  document.getElementById("sigMirL").setAttribute("fill", lt.turnLeft ? "#fbbf24" : "#334155");
+  document.getElementById("sigMirR").setAttribute("fill", lt.turnRight ? "#fbbf24" : "#334155");
+
+  // Xenon Headlights & High Beams
+  document.getElementById("svgHighBeams").setAttribute("opacity", lt.highBeam ? "1" : "0");
+  document.getElementById("svgLowBeams").setAttribute("opacity", (!lt.highBeam && (lt.lowBeam || lt.parking)) ? (lt.lowBeam ? "0.95" : "0.35") : "0");
+  const hlFill = lt.highBeam ? "#ffffff" : (lt.lowBeam ? "#bae6fd" : (lt.parking ? "#fde68a" : "#1e293b"));
+  document.getElementById("hlLensL").setAttribute("fill", hlFill);
+  document.getElementById("hlLensR").setAttribute("fill", hlFill);
+
+  // Tail Lights, Brake Lights & Reverse Lights
+  document.getElementById("svgBrakeLights").setAttribute("opacity", braking ? "1" : "0");
+  document.getElementById("svgTailParking").setAttribute("opacity", (!braking && (lt.parking || lt.lowBeam || lt.highBeam)) ? "0.9" : "0");
+  document.getElementById("svgReverseLights").setAttribute("opacity", inReverse ? "1" : "0");
+  const tlFill = braking ? "#ff2a2a" : ((lt.parking || lt.lowBeam || lt.highBeam) ? "#dc2626" : "#450a0a");
+  document.getElementById("tlLensL").setAttribute("fill", tlFill);
+  document.getElementById("tlLensR").setAttribute("fill", tlFill);
+
+  // Brake status badge
+  const chipBrake = document.getElementById("chipBrake");
+  chipBrake.className = "door-chip" + (braking ? " brake-on" : "");
+  chipBrake.textContent = braking ? ("BRAKES: ON (" + (m.brakePressure || 0) + ")") : "Brakes: OFF";
+
+  setLamp("lampIgn", !!lt.ign, "on-green");
+  setLamp("lampEng", !!m.engineRunning, "on-cyan");
+  setLamp("lampHandbrake", !!m.handbrake, "on-red");
+  setLamp("lampBrake", braking, "on-red");
+  setLamp("lampParkLt", !!lt.parking, "on-amber");
+  setLamp("lampLowBeam", !!lt.lowBeam, "on-cyan");
+  setLamp("lampHighBeam", !!lt.highBeam, "on-blue");
+  setLamp("lampAc", !!m.acOn, "on-cyan");
+
+  // Pedals
+  const thr = Number(m.throttlePct || 0);
+  document.getElementById("throttleText").textContent = thr.toFixed(1) + "%";
+  document.getElementById("throttleBar").style.width = Math.min(100, thr) + "%";
+
+  const brk = Number(m.brakePressure || 0);
+  document.getElementById("brakeText").textContent = brk + (braking ? " (ON)" : "");
+  document.getElementById("brakeBar").style.width = Math.min(100, (brk / 100) * 100) + "%";
+
+  // Doors & Trunk (with interior cabin glow when any door opens!)
+  const dr = m.doors || {};
+  setM37Door("svgDoorFL", "edgeFL", "chipFL", "FL", !!dr.fl, "L");
+  setM37Door("svgDoorFR", "edgeFR", "chipFR", "FR", !!dr.fr, "R");
+  setM37Door("svgDoorRL", "edgeRL", "chipRL", "RL", !!dr.rl, "L");
+  setM37Door("svgDoorRR", "edgeRR", "chipRR", "RR", !!dr.rr, "R");
+  setM37Door("svgTrunkGroup", "svgTrunkEdge", "chipTrunk", "Trunk", !!dr.trunk, "T");
+  const anyDoorOpen = !!(dr.fl || dr.fr || dr.rl || dr.rr);
+  document.getElementById("svgCabinReveal").setAttribute("opacity", anyDoorOpen ? "0.9" : "0");
+
+  // Wheels & TPMS
+  const wh = m.wheels || {};
+  const tp = m.tpms || {};
+  document.getElementById("wFL").textContent = Number(wh.fl || 0).toFixed(1) + " km/h";
+  document.getElementById("wFR").textContent = Number(wh.fr || 0).toFixed(1) + " km/h";
+  document.getElementById("wRL").textContent = Number(wh.rl || 0).toFixed(1) + " km/h";
+  document.getElementById("wRR").textContent = Number(wh.rr || 0).toFixed(1) + " km/h";
+  document.getElementById("tFL").textContent = tp.fl > 0 ? tp.fl.toFixed(1) + " psi" : "TPMS idle";
+  document.getElementById("tFR").textContent = tp.fr > 0 ? tp.fr.toFixed(1) + " psi" : "TPMS idle";
+  document.getElementById("tRL").textContent = tp.rl > 0 ? tp.rl.toFixed(1) + " psi" : "TPMS idle";
+  document.getElementById("tRR").textContent = tp.rr > 0 ? tp.rr.toFixed(1) + " psi" : "TPMS idle";
+
+  // Steering
+  const sDeg = Number(m.steeringDeg || 0);
+  document.getElementById("steerSvg").style.transform = `rotate(${-sDeg}deg)`;
+  document.getElementById("steerDeg").textContent = (sDeg > 0 ? "+" : "") + sDeg.toFixed(1) + "\u00B0";
+  document.getElementById("steerRate").textContent = Number(m.steeringRate || 0).toFixed(1);
+  document.getElementById("accelG").textContent = Number(m.accelG || 0).toFixed(2);
+
+  // Voltage
+  const v = Number(m.voltage || 0);
+  document.getElementById("voltVal").textContent = v > 0 ? v.toFixed(1) : "--.-";
+  const vPct = Math.max(0, Math.min(100, ((v - 10.5) / 4.5) * 100));
+  const vBar = document.getElementById("voltBar");
+  const vBadge = document.getElementById("voltBadge");
+  vBar.style.width = vPct + "%";
+  if (v >= 13.0) { vBar.style.background = "#10b981"; vBadge.textContent = "CHARGING"; vBadge.style.color = "#10b981"; }
+  else if (v >= 12.1) { vBar.style.background = "#38bdf8"; vBadge.textContent = "BATTERY"; vBadge.style.color = "#38bdf8"; }
+  else if (v > 0) { vBar.style.background = "#ef4444"; vBadge.textContent = "LOW"; vBadge.style.color = "#ef4444"; }
+
+  // Coolant
+  if (m.coolantC !== null && m.coolantC !== undefined) {
+    const c = Number(m.coolantC);
+    document.getElementById("coolantVal").textContent = c.toFixed(0);
+    const cBar = document.getElementById("coolantBar");
+    cBar.style.width = Math.max(0, Math.min(100, ((c - 20) / 100) * 100)) + "%";
+    cBar.style.background = c >= 105 ? "#ef4444" : (c >= 75 ? "#10b981" : "#38bdf8");
+  }
+
+  // Ambient
+  if (m.ambientC !== null && m.ambientC !== undefined) {
+    document.getElementById("ambientVal").textContent = Number(m.ambientC).toFixed(1);
+  }
+
+  // HVAC
+  document.getElementById("hvacVal").textContent = m.hvacOn ? ("FAN " + m.hvacBlower) : "OFF";
+  document.getElementById("hvacSub").textContent = "A/C Clutch: " + (m.acOn ? "ENGAGED" : "OFF");
+
+  // Fuel / ECM
+  document.getElementById("fuelPulseVal").textContent = m.fuelPulse || 0;
+  document.getElementById("ecmByte1").textContent = m.ecmTempRaw !== undefined ? ("0x" + Number(m.ecmTempRaw).toString(16).toUpperCase().padStart(2, "0")) : "--";
+
+  // Power / Security
+  const pwrParts = [];
+  if (lt.ign) pwrParts.push("IGN ON");
+  else if (lt.acc) pwrParts.push("ACC");
+  else pwrParts.push("OFF");
+  if (m.keyPresent) pwrParts.push("KEY");
+  document.getElementById("pwrState").textContent = pwrParts.join(" · ");
+  document.getElementById("warnState").textContent =
+    (m.oilWarning ? "OIL WARN!" : "Oil OK") + " · " + (m.tcsOff ? "TCS OFF" : "TCS OK");
+
+  // Chart history
+  history.push({ rpm, speed, volt: v, throttle: thr });
+  if (history.length > MAX_POINTS) history.shift();
+  drawChart();
+
+  // Raw CAN Table throttled to ~5 Hz
+  const nowPerf = performance.now();
+  if (nowPerf - lastTableRender >= 180) {
+    lastTableRender = nowPerf;
+    renderCanTable(st.frames || []);
+  }
+
+  // Update live CAN alerts & safety interlock
+  const alerts = [];
+  if (m.coolantC !== null && m.coolantC >= 105) alerts.push({ cls: "crit", txt: `COOLANT HIGH: ${m.coolantC}°C` });
+  if (v > 0 && v < 12.0) alerts.push({ cls: "crit", txt: `LOW BATTERY: ${v.toFixed(1)}V` });
+  if (m.oilWarning) alerts.push({ cls: "crit", txt: "OIL PRESSURE WARNING" });
+  if (m.tcsOff) alerts.push({ cls: "warn", txt: "TCS / VDC OFF" });
+  if (dr.fl || dr.fr || dr.rl || dr.rr) alerts.push({ cls: "warn", txt: "DOOR AJAR" });
+  if (dr.trunk) alerts.push({ cls: "warn", txt: "TRUNK OPEN" });
+  if (m.handbrake && gear !== "P") alerts.push({ cls: "warn", txt: "PARKBRAKE ENGAGED" });
+  const alertEl = document.getElementById("liveAlertsStrip");
+  if (alerts.length === 0) {
+    alertEl.innerHTML = `<span class="alert-badge">&#10003; Live CAN Sensors Healthy (Temp · Voltage · Oil · VDC · Doors OK)</span>`;
+  } else {
+    alertEl.innerHTML = alerts.map(a => `<span class="alert-badge ${a.cls}">&#9888; ${a.txt}</span>`).join("");
+  }
+
+  const moving = speed > 1.0;
+  const lockTag = document.getElementById("safetyLockTag");
+  if (moving) {
+    lockTag.textContent = "MOVING · LOCKED";
+    lockTag.style.color = "#f87171";
+    lockTag.style.borderColor = "rgba(239,68,68,0.5)";
+  } else {
+    lockTag.textContent = "PARKED · READY";
+    lockTag.style.color = "#34d399";
+    lockTag.style.borderColor = "rgba(16,185,129,0.4)";
+  }
+  document.querySelectorAll(".act-btn").forEach(b => { if (!b.dataset.busy) b.disabled = moving; });
+}
+
+// --- Diagnostics & OBD Controls Logic ---
+function appendActionLog(cls, text) {
+  const box = document.getElementById("actionLog");
+  const ts = new Date().toLocaleTimeString();
+  const row = document.createElement("div");
+  row.className = cls;
+  row.textContent = `[${ts}] ${text}`;
+  box.prepend(row);
+}
+
+function renderDiagResults(diag) {
+  if (!diag || !diag.ecus) return;
+  document.getElementById("lastScanTag").textContent = "Scanned " + (diag.scannedAt || "");
+  const dtcHdr = document.getElementById("dtcHeaderVal");
+  dtcHdr.textContent = diag.totalDtcs;
+  dtcHdr.style.color = diag.totalDtcs > 0 ? "#fbbf24" : "#34d399";
+
+  const grid = document.getElementById("ecuGrid");
+  grid.innerHTML = diag.ecus.map(e => {
+    const cls = !e.online ? "" : (e.dtcCount > 0 ? "has-dtc" : "ok");
+    const stCls = !e.online ? "" : (e.dtcCount > 0 ? "fault" : "ok");
+    const stTxt = !e.online ? "No response" : (e.dtcCount > 0 ? `${e.dtcCount} DTC${e.dtcCount > 1 ? "s" : ""}` : "OK · 0 DTCs");
+    return `<div class="ecu-card ${cls}">
+      <div class="ecu-head"><span>0x${e.txId}</span><span>&rarr; 0x${e.rxId}</span></div>
+      <div class="ecu-name">${e.name}</div>
+      <div class="ecu-stat ${stCls}">${stTxt}</div>
+    </div>`;
+  }).join("");
+
+  const list = document.getElementById("dtcList");
+  const allDtcs = [];
+  diag.ecus.forEach(e => (e.dtcs || []).forEach(d => allDtcs.push({ ecu: e, dtc: d })));
+
+  const DTC_OVERRIDE = {
+    "B2756": "HVAC Mode Door Motor (Driver Side) Actuator / PBR Circuit",
+    "B2757": "HVAC Mode Door Motor (Driver Side) Position / PBR Feedback Fault",
+    "B2758": "HVAC Mode Door Motor (Driver Side) Circuit / End-Stop Fault"
+  };
+
+  if (allDtcs.length === 0) {
+    list.innerHTML = `<div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.35);border-radius:10px;padding:12px;font-family:var(--mono);font-size:12px;color:#34d399;">&#10003; All ${diag.ecus.length} scanned Infiniti M37 ECUs reported 0 fault codes.</div>`;
+  } else {
+    list.innerHTML = allDtcs.map(({ ecu, dtc }) => `
+      <div class="dtc-item ${dtc.active ? "active-fault" : ""}">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dtc-code">${dtc.code}</span>
+            <span class="tag" style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.35);color:#cbd5e1">${ecu.name} (0x${ecu.txId})</span>
+            <span class="tag" style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(245,158,11,0.2);color:#fde68a">${dtc.status}</span>
+          </div>
+          <div class="dtc-desc">${DTC_OVERRIDE[dtc.code] || dtc.desc}</div>
+          <div class="dtc-meta">Source: ${dtc.source} · Status byte: ${dtc.statusHex}</div>
+        </div>
+        <button class="btn-danger" style="padding:5px 10px;font-size:11px" onclick="clearEcuDtc('${ecu.txId}')">Clear 0x${ecu.txId}</button>
+      </div>
+    `).join("");
+  }
+}
+
+async function runDtcScan() {
+  const btn = document.getElementById("btnScanDtcs");
+  const st = document.getElementById("scanStatusText");
+  btn.disabled = true;
+  btn.textContent = "Scanning 12 ECUs...";
+  st.textContent = "Pausing live CAN briefly to scan all 12 modules (incl. SRS Airbag)...";
+  appendActionLog("info", "Starting full 12-ECU CONSULT/UDS/OBD fault code scan...");
+  try {
+    const res = await fetch("/api/diag/scan");
+    const data = await res.json();
+    if (data.ecus) {
+      renderDiagResults(data);
+      st.textContent = `Scan complete — ${data.totalDtcs} total DTC(s) across ${data.ecus.length} ECUs.`;
+      appendActionLog(data.totalDtcs > 0 ? "info" : "ok", `Scan complete: ${data.totalDtcs} DTC(s) found across ${data.ecus.length} ECUs.`);
+    } else {
+      st.textContent = data.message || "Scan failed";
+      appendActionLog("err", data.message || "Scan failed");
+    }
+  } catch (e) {
+    st.textContent = "Scan error: " + e.message;
+    appendActionLog("err", "Scan error: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Scan All 12 ECUs";
+  }
+}
+
+async function clearEcuDtc(ecuId) {
+  const label = ecuId === "ALL" ? "ALL 12 ECUs + OBD-II" : `ECU 0x${ecuId}`;
+  if (!confirm(`Clear stored fault codes on ${label}?\n(Vehicle must be parked/stationary.)`)) return;
+  const st = document.getElementById("scanStatusText");
+  st.textContent = `Clearing DTCs on ${label} and re-scanning...`;
+  appendActionLog("info", `Sending Clear DTCs to ${label}...`);
+  try {
+    const res = await fetch("/api/diag/clear?ecu=" + encodeURIComponent(ecuId));
+    const data = await res.json();
+    if (data.diag) renderDiagResults(data.diag);
+    st.textContent = data.message || "Clear complete";
+    appendActionLog(data.ok ? "ok" : "err", (data.message || "") + (data.log ? " | " + data.log : ""));
+  } catch (e) {
+    appendActionLog("err", "Clear error: " + e.message);
+  }
+}
+
+document.getElementById("btnScanDtcs").addEventListener("click", runDtcScan);
+document.getElementById("btnClearAllDtcs").addEventListener("click", () => clearEcuDtc("ALL"));
+
+document.querySelectorAll(".act-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const act = btn.dataset.action;
+    btn.dataset.busy = "1";
+    btn.disabled = true;
+    appendActionLog("info", `Triggering ${act}...`);
+    try {
+      const res = await fetch("/api/action?name=" + encodeURIComponent(act));
+      const data = await res.json();
+      appendActionLog(data.ok ? "ok" : "err", `${data.message || act} [ses=${data.session || "--"} | rx=${data.response || "--"}]`);
+    } catch (e) {
+      appendActionLog("err", "Action error: " + e.message);
+    } finally {
+      delete btn.dataset.busy;
+      btn.disabled = false;
+    }
+  });
+});
+
+document.getElementById("btnSendRaw").addEventListener("click", async () => {
+  const ecu = document.getElementById("rawEcuSelect").value;
+  const cmd = document.getElementById("rawHexInput").value.trim();
+  const ses = document.getElementById("rawSessionChk").checked ? "1" : "0";
+  if (!cmd) return;
+  appendActionLog("info", `TX 0x${ecu} ${ses === "1" ? "[10C0] " : ""}${cmd}`);
+  try {
+    const res = await fetch(`/api/diag/raw?ecu=${encodeURIComponent(ecu)}&cmd=${encodeURIComponent(cmd)}&ses=${ses}`);
+    const data = await res.json();
+    appendActionLog(data.ok ? "ok" : "err", `RX 0x${data.rxId || ecu}: ${data.response || data.message}`);
+  } catch (e) {
+    appendActionLog("err", "Raw send error: " + e.message);
+  }
+});
+
+// Load cached scan results on page load if already scanned
+fetch("/api/diag").then(r => r.json()).then(d => {
+  if (d && d.ecus && d.ecus.length > 0) renderDiagResults(d);
+}).catch(() => {});
+
+// Android Head-Unit Bluetooth Picker
+let isAndroidApp = false;
+function openBtModal() {
+  if (!isAndroidApp) return;
+  document.getElementById("btModalBg").classList.add("open");
+  scanBtDevices();
+}
+function closeBtModal() {
+  document.getElementById("btModalBg").classList.remove("open");
+}
+async function scanBtDevices() {
+  const msg = document.getElementById("btScanMsg");
+  const list = document.getElementById("btDevList");
+  msg.textContent = "Scanning paired & BLE devices (~3.5s)...";
+  try {
+    const r = await fetch("/api/bt/devices");
+    const d = await r.json();
+    if (d.currentMac) document.getElementById("btMacInput").value = d.currentMac;
+    if (d.transport) document.getElementById("btTypeSelect").value = d.transport;
+    const devs = d.devices || [];
+    msg.textContent = `Found ${devs.length} device(s) — tap one to connect:`;
+    list.innerHTML = devs.map(dev => `
+      <div class="bt-dev-item" onclick="pickBtDevice('${dev.mac}','${(dev.name||'OBD').replace(/'/g,'')}')">
+        <div><strong style="color:#f8fafc">${dev.name}</strong><div style="font-size:11px;color:#38bdf8">${dev.mac}</div></div>
+        <span class="tag" style="font-size:10px;padding:2px 7px;border-radius:5px;background:rgba(56,189,248,0.12);color:#38bdf8">${dev.kind}${dev.rssi ? ' ' + dev.rssi + 'dBm' : ''}</span>
+      </div>
+    `).join("") || `<div style="font-family:var(--mono);font-size:11px;color:#94a3b8;padding:8px">No devices found. Ensure Bluetooth is ON and adapter is powered.</div>`;
+  } catch (e) {
+    msg.textContent = "Bluetooth scan available in Android APK.";
+  }
+}
+async function pickBtDevice(mac, name) {
+  const type = document.getElementById("btTypeSelect").value;
+  await fetch(`/api/bt/connect?mac=${encodeURIComponent(mac)}&name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`);
+  closeBtModal();
+}
+async function connectBtManual() {
+  const mac = document.getElementById("btMacInput").value.trim();
+  if (!mac) return;
+  await pickBtDevice(mac, "KONNWEI");
+}
+
+function connectStream() {
+  const es = new EventSource("/api/stream");
+  es.onmessage = (ev) => {
+    try { applyState(JSON.parse(ev.data)); } catch (e) {}
+  };
+  es.onerror = () => {
+    document.getElementById("connDot").className = "dot err";
+    document.getElementById("connText").textContent = "Stream reconnecting...";
+  };
+}
+connectStream();
+window.addEventListener("resize", drawChart);
+</script>
+</body>
+</html>
