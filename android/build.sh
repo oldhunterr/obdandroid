@@ -14,16 +14,29 @@ if [ ! -d "$SDK" ]; then
   exit 1
 fi
 
-BUILD_TOOLS_VER="$(ls -1 "$SDK/build-tools" | sort -V | tail -n 1)"
-BUILD_TOOLS="$SDK/build-tools/$BUILD_TOOLS_VER"
+# Prefer stable build-tools 34.0.0 (or latest non-rc version)
+if [ -d "$SDK/build-tools/34.0.0" ]; then
+  BUILD_TOOLS="$SDK/build-tools/34.0.0"
+else
+  BUILD_TOOLS_VER="$(ls -1 "$SDK/build-tools" | grep -v 'rc' | sort -V | tail -n 1)"
+  BUILD_TOOLS="$SDK/build-tools/$BUILD_TOOLS_VER"
+fi
 
-PLATFORM_JAR="$(ls -1 "$SDK/platforms/android-"*/android.jar | sort -V | tail -n 1)"
-ANDROID_JAR="$PLATFORM_JAR"
+# Prefer stable android-34 (compatible with JDK 17 and API 33/34 BLE APIs)
+if [ -f "$SDK/platforms/android-34/android.jar" ]; then
+  ANDROID_JAR="$SDK/platforms/android-34/android.jar"
+elif [ -f "$SDK/platforms/android-35/android.jar" ]; then
+  ANDROID_JAR="$SDK/platforms/android-35/android.jar"
+else
+  ANDROID_JAR="$(ls -1 "$SDK/platforms/android-"*/android.jar | sort -V | tail -n 1)"
+fi
 
 echo "=== Building InfinitiM37-ObdDash.apk ==="
 echo "  SDK         : $SDK"
-echo "  Build-Tools : $BUILD_TOOLS_VER"
+echo "  Build-Tools : $(basename "$BUILD_TOOLS")"
 echo "  Platform    : $(basename "$(dirname "$ANDROID_JAR")")"
+java -version
+javac -version
 
 # Always keep Android asset index.html synced with root index.html
 mkdir -p "$APP_DIR/assets"
@@ -33,9 +46,11 @@ rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex"
 
 # 1. Compile Android resources
+echo "[1/7] aapt2 compile..."
 "$BUILD_TOOLS/aapt2" compile --dir "$APP_DIR/res" -o "$BUILD_DIR/res.zip"
 
 # 2. Link resources, manifest & assets into unsigned APK + generate R.java
+echo "[2/7] aapt2 link..."
 "$BUILD_TOOLS/aapt2" link \
   -I "$ANDROID_JAR" \
   --manifest "$APP_DIR/AndroidManifest.xml" \
@@ -44,33 +59,35 @@ mkdir -p "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex"
   -o "$BUILD_DIR/app-unsigned.apk" \
   "$BUILD_DIR/res.zip"
 
-# 3. Compile Java sources (Java 8 target with Android bootclasspath for max compatibility)
-JAVA_FILES=$(find "$BUILD_DIR/gen" "$APP_DIR/java" -name "*.java")
-javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$BUILD_DIR/classes" $JAVA_FILES
+# 3. Compile Java sources (JDK 17 -> Java 11 bytecode against android.jar)
+echo "[3/7] javac..."
+find "$BUILD_DIR/gen" "$APP_DIR/java" -name "*.java" > "$BUILD_DIR/sources.txt"
+javac -source 11 -target 11 -classpath "$ANDROID_JAR" -d "$BUILD_DIR/classes" @"$BUILD_DIR/sources.txt"
 
 # 4. Convert .class files to Dalvik bytecode (classes.dex) for Android 7+ (API 24)
-CLASS_FILES=$(find "$BUILD_DIR/classes" -name "*.class")
-"$BUILD_TOOLS/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$BUILD_DIR/dex" $CLASS_FILES
+echo "[4/7] d8..."
+find "$BUILD_DIR/classes" -name "*.class" -print0 | xargs -0 "$BUILD_TOOLS/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$BUILD_DIR/dex"
 
 # 5. Package classes.dex into the APK
+echo "[5/7] zip classes.dex..."
 zip -j "$BUILD_DIR/app-unsigned.apk" "$BUILD_DIR/dex/classes.dex"
 
 # 6. Align APK for Android 11+ (4-byte alignment)
+echo "[6/7] zipalign..."
 "$BUILD_TOOLS/zipalign" -f -p 4 "$BUILD_DIR/app-unsigned.apk" "$BUILD_DIR/app-aligned.apk"
 
-# 7. Sign APK (reuses existing keystore if provided, otherwise creates a standard release/debug key)
+# 7. Sign APK
+echo "[7/7] keytool & apksigner..."
 KEYSTORE="$BUILD_DIR/m37-obddash.keystore"
-if [ ! -f "$KEYSTORE" ]; then
-  keytool -genkeypair -v \
-    -keystore "$KEYSTORE" \
-    -storepass android123 \
-    -keypass android123 \
-    -alias m37obddash \
-    -keyalg RSA \
-    -keysize 2048 \
-    -validity 10000 \
-    -dname "CN=Infiniti M37 OBD Dash, OU=Auto, O=OBDDash, L=Local, ST=NA, C=US"
-fi
+keytool -genkeypair -noprompt \
+  -keystore "$KEYSTORE" \
+  -storepass android123 \
+  -keypass android123 \
+  -alias m37obddash \
+  -keyalg RSA \
+  -keysize 2048 \
+  -validity 10000 \
+  -dname "CN=Infiniti M37 OBD Dash, OU=Auto, O=OBDDash, L=Local, ST=NA, C=US"
 
 "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
