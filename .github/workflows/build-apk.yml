@@ -45,6 +45,10 @@ jobs:
           tag_name: latest
           name: Infiniti M37 OBD Dash (Latest APK)
           body: |
-            Standalone Android APK for **2012 Infiniti M37 (Y51)** with KONNWEI BLE + Classic Bluetooth SPP support, high-speed live CAN gauges, 12-ECU Fault Scanner (incl. SRS Airbag), and Y51 Active Tests.
+            **v2.0.0 — 2012 Infiniti M37 (Y51) Head-Unit & ESP32 Edition**
+            - Photorealistic Obsidian Black 3D Infiniti M37/Q70 (Y51) PBR `.glb` with articulating doors, trunk, steering, wheels & live CAN lights
+            - Actual OEM 2012 Infiniti M37 black leather steering wheel with fixed rotation direction
+            - 3 switchable cockpit views: **DETAIL**, **DRIVE**, and **HEADUNIT** (auto-selected on ultra-wide car screens)
+            - **ESP32 Wi-Fi Hub (`http://192.168.4.1`)** mode + in-app Wi-Fi/MQTT setup, trip speed graphs, and 1-tap **Sync to Home Assistant** (plus direct KONNWEI BLE & Classic SPP support)
           files: InfinitiM37-ObdDash.apk
           make_latest: true

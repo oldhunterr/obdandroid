@@ -413,6 +413,55 @@
     align-items: center;
     justify-content: center;
     position: relative;
+    width: 100%;
+  }
+  .m37-3d-viewport {
+    width: 100%;
+    height: 310px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    background: radial-gradient(ellipse at 50% 60%, #111c33 0%, #050811 72%);
+    border: 1px solid rgba(56, 189, 248, 0.16);
+  }
+  .cam-pills {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .cam-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .cam-pill:hover { color: var(--text); border-color: rgba(56,189,248,0.45); }
+  .cam-pill.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--cyan);
+    color: #fff;
+  }
+  .m37-hint {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 3;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: rgba(203, 213, 225, 0.72);
+    background: rgba(6, 10, 20, 0.62);
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    padding: 2px 8px;
+    border-radius: 999px;
+    pointer-events: none;
   }
   .m37-svg {
     width: 100%;
@@ -489,10 +538,36 @@
     gap: 10px;
     height: calc(100% - 28px);
   }
-  .steer-svg {
-    width: 170px;
-    height: 170px;
+  .steer-wheel-box {
+    position: relative;
+    width: 178px;
+    height: 178px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .steer-tdc {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--red);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .steer-img {
+    width: 174px;
+    height: 174px;
+    display: block;
+    object-fit: contain;
+    user-select: none;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72));
     transition: transform 0.08s ease-out;
+    will-change: transform;
   }
   .steer-readout {
     font-family: var(--mono);
@@ -889,6 +964,409 @@
     border: 1px solid var(--border); cursor: pointer; font-family: var(--mono);
   }
   .bt-dev-item:hover { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+
+  /* =====================================================================
+     MULTI-VIEW SWITCHER: DETAIL (Engineering) · DRIVE · HEADUNIT (Wide)
+     ===================================================================== */
+  .view-group {
+    display: inline-flex;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(165, 180, 252, 0.30);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .view-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .view-btn:hover { color: var(--text); }
+  .view-btn.active {
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+  }
+
+  /* View container visibility */
+  #driveView, #headunitView { display: none; }
+  body.view-drive #detailMain, body.view-headunit #detailMain { display: none; }
+  body.view-drive #driveView { display: flex; }
+  body.view-headunit #headunitView { display: grid; }
+
+  /* Slimmer header in DRIVE & ultra-slim in HEADUNIT */
+  body.view-drive .eng-only,
+  body.view-headunit .eng-only { display: none !important; }
+  body.view-drive { overflow: hidden; height: 100vh; }
+  body.view-headunit { overflow: hidden; height: 100vh; }
+  body.view-headunit header {
+    padding: 5px 14px;
+    gap: 8px;
+    min-height: 40px;
+  }
+  body.view-headunit .brand-sub,
+  body.view-headunit .trim-badge { display: none; }
+  body.view-headunit .infiniti-emblem { width: 34px; height: 22px; }
+  body.view-headunit .infiniti-emblem svg { width: 26px; height: 16px; }
+  body.view-headunit .brand-title { font-size: 13px; }
+  body.view-headunit .pill { padding: 3px 8px; font-size: 10px; }
+  body.view-headunit .view-btn { padding: 3px 9px; font-size: 10px; }
+
+  /* Shared 3D viewport sizing inside Drive & Headunit slots */
+  body.view-drive .m37-3d-viewport,
+  body.view-headunit .m37-3d-viewport {
+    height: 100% !important;
+    min-height: 0 !important;
+    border-radius: 14px;
+  }
+
+  /* === VIEW 2: DRIVE (Everyday Luxury Cockpit — 100vh Zero-Scroll) === */
+  .drive-shell {
+    flex-direction: column;
+    height: calc(100vh - 58px);
+    padding: 12px 16px 14px;
+    gap: 12px;
+    max-width: 1600px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .drive-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(250px, 1.05fr) minmax(380px, 1.85fr) minmax(250px, 1.05fr);
+    gap: 12px;
+  }
+  .drive-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .drive-card {
+    background: linear-gradient(165deg, rgba(16, 25, 44, 0.92), rgba(9, 14, 26, 0.96));
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .drive-gauge-card {
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+  }
+  .drive-gauge-svg {
+    width: 100%;
+    max-width: 270px;
+    max-height: 100%;
+    height: auto;
+  }
+  .drive-gear-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .drive-gear-big {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--cyan);
+    min-width: 44px;
+    text-align: center;
+    text-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+  }
+  .drive-stage-card {
+    flex: 1;
+    padding: 10px;
+    gap: 8px;
+  }
+  .drive-stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+  .drive-turn {
+    font-size: 18px;
+    color: rgba(148, 163, 184, 0.22);
+    transition: all 0.1s;
+    user-select: none;
+  }
+  .drive-turn.on {
+    color: #10b981;
+    text-shadow: 0 0 14px rgba(16, 185, 129, 0.9);
+  }
+  .drive-3d-host {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .corner-stat {
+    position: absolute;
+    z-index: 6;
+    background: rgba(6, 10, 20, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    backdrop-filter: blur(6px);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-family: var(--mono);
+    pointer-events: none;
+  }
+  .corner-stat .cl { font-size: 9px; color: var(--muted); letter-spacing: 0.6px; }
+  .corner-stat .cv { font-size: 11px; font-weight: 700; color: var(--text); }
+  .corner-stat.fl { top: 8px; left: 8px; }
+  .corner-stat.fr { top: 8px; right: 8px; text-align: right; }
+  .corner-stat.rl { bottom: 8px; left: 8px; }
+  .corner-stat.rr { bottom: 8px; right: 8px; text-align: right; }
+
+  .drive-bottom-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+  .drive-stat-pill {
+    background: rgba(12, 18, 32, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+  }
+  .drive-stat-pill .dl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .drive-stat-pill .dv { font-size: 15px; font-weight: 800; color: var(--text); }
+
+  .drive-steer-mini {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+  }
+  .drive-steer-slot .steer-wheel-box {
+    width: 92px;
+    height: 92px;
+  }
+  .drive-steer-slot .steer-img {
+    width: 90px;
+    height: 90px;
+  }
+
+  /* === VIEW 3: HEADUNIT (Ultra-Wide, Low-Height Car Display — e.g. 1280x480 / 1920x720) === */
+  .hu-shell {
+    height: calc(100vh - 42px);
+    padding: 8px 10px;
+    gap: 8px;
+    grid-template-columns: 1.05fr 1.85fr 0.92fr 1.18fr;
+    align-items: stretch;
+    width: 100%;
+    overflow: hidden;
+  }
+  .hu-panel {
+    background: linear-gradient(168deg, rgba(15, 24, 42, 0.94), rgba(7, 11, 22, 0.97));
+    border: 1px solid rgba(148, 163, 184, 0.17);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .hu-speed-val {
+    font-family: var(--mono);
+    font-size: clamp(46px, 12vh, 84px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -2px;
+    color: #f8fafc;
+    text-shadow: 0 0 26px rgba(56, 189, 248, 0.28);
+  }
+  .hu-unit-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+  .hu-bar-track {
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.14);
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .hu-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.08s linear;
+  }
+  .hu-gear-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: rgba(5, 10, 20, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
+  .hu-gear-big {
+    font-family: var(--mono);
+    font-size: clamp(22px, 5.5vh, 34px);
+    font-weight: 900;
+    color: var(--cyan);
+    line-height: 1;
+  }
+  .hu-lamp-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .hu-lamp {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(148,163,184,0.14);
+    color: var(--dim);
+  }
+  .hu-lamp.on-cyan  { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.55); color: #7dd3fc; }
+  .hu-lamp.on-red   { background: rgba(239,68,68,0.22);  border-color: rgba(239,68,68,0.65);  color: #fca5a5; }
+  .hu-lamp.on-amber { background: rgba(245,158,11,0.20); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
+  .hu-lamp.on-green { background: rgba(16,185,129,0.20); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
+  .hu-lamp.on-blue  { background: rgba(59,130,246,0.24); border-color: rgba(59,130,246,0.65); color: #93c5fd; }
+
+  .hu-3d-panel {
+    padding: 7px;
+    gap: 6px;
+  }
+  .hu-3d-host {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: 11px;
+    overflow: hidden;
+  }
+  .hu-stage-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .hu-cam-slot .cam-pills {
+    margin-top: 0;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .hu-cam-slot .cam-pill {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .hu-steer-panel {
+    align-items: center;
+    text-align: center;
+  }
+  .hu-steer-slot .steer-wheel-box {
+    width: clamp(112px, 31vh, 178px);
+    height: clamp(112px, 31vh, 178px);
+  }
+  .hu-steer-slot .steer-img {
+    width: clamp(110px, 30vh, 174px);
+    height: clamp(110px, 30vh, 174px);
+  }
+  .hu-steer-deg {
+    font-family: var(--mono);
+    font-size: clamp(18px, 4.5vh, 26px);
+    font-weight: 800;
+    color: var(--cyan);
+  }
+  .hu-pedals {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hu-pedal-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .hu-pedal-row .hu-bar-track { flex: 1; margin: 0; height: 6px; }
+
+  .hu-rpm-val {
+    font-family: var(--mono);
+    font-size: clamp(32px, 8.5vh, 54px);
+    font-weight: 900;
+    line-height: 1;
+    color: #f8fafc;
+  }
+  .hu-rpm-segments {
+    display: grid;
+    grid-template-columns: repeat(18, 1fr);
+    gap: 3px;
+    height: clamp(16px, 4.2vh, 26px);
+    margin: 6px 0 4px;
+  }
+  .hu-rpm-seg {
+    border-radius: 3px;
+    background: rgba(148, 163, 184, 0.13);
+    transition: background 0.06s, box-shadow 0.06s;
+  }
+  .hu-rpm-seg.redzone { background: rgba(239, 68, 68, 0.18); }
+  .hu-rpm-seg.lit-low  { background: #38bdf8; box-shadow: 0 0 8px rgba(56,189,248,0.55); }
+  .hu-rpm-seg.lit-mid  { background: #818cf8; box-shadow: 0 0 8px rgba(129,140,248,0.55); }
+  .hu-rpm-seg.lit-high { background: #c084fc; box-shadow: 0 0 8px rgba(192,132,252,0.55); }
+  .hu-rpm-seg.lit-red  { background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.8); }
+
+  .hu-vitals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .hu-tile {
+    background: rgba(5, 10, 20, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 8px;
+    font-family: var(--mono);
+  }
+  .hu-tile .hl { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+  .hu-tile .hv { font-size: clamp(13px, 3.2vh, 18px); font-weight: 800; color: var(--text); margin-top: 1px; }
+
+  @media (max-width: 980px) {
+    body.view-drive { overflow-y: auto; height: auto; }
+    .drive-shell { height: auto; }
+    .drive-main { grid-template-columns: 1fr; }
+    .drive-3d-host { min-height: 280px; }
+    .drive-bottom-strip { grid-template-columns: repeat(2, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -918,21 +1396,231 @@
     </div>
   </div>
   <div class="status-pills">
-    <div class="mode-group" title="Switch live CAN polling speed profile">
+    <div class="view-group" title="Switch dashboard layout view">
+      <button class="view-btn active" data-view="detail" onclick="setDashboardView('detail')">DETAIL</button>
+      <button class="view-btn" data-view="drive" onclick="setDashboardView('drive')">DRIVE</button>
+      <button class="view-btn" data-view="headunit" onclick="setDashboardView('headunit')">HEADUNIT</button>
+    </div>
+    <div class="mode-group eng-only" title="Switch live CAN polling speed profile">
       <button class="mode-btn active" data-mode="turbo">TURBO</button>
       <button class="mode-btn" data-mode="balanced">BALANCED</button>
       <button class="mode-btn" data-mode="all">ALL 41</button>
     </div>
     <div class="pill" id="btConnPill" style="cursor:pointer" title="Tap to configure Bluetooth adapter (Android Head Unit)" onclick="openBtModal()"><span class="dot" id="connDot"></span><strong id="connText">Connecting...</strong></div>
-    <div class="pill">RPM: <strong id="rpmHzVal" style="color:#10b981">0.0</strong> Hz</div>
-    <div class="pill">Doors/Lts: <strong id="bodyHzVal" style="color:#38bdf8">0.0</strong> Hz</div>
-    <div class="pill">Rate: <strong id="frameFps">0.0</strong>/s</div>
-    <div class="pill" id="dtcHeaderPill" style="cursor:pointer" title="Jump to System Errors & DTC Scanner" onclick="document.getElementById('diagSection').scrollIntoView({behavior:'smooth'})">DTCs: <strong id="dtcHeaderVal">--</strong></div>
-    <div class="pill">IDs: <strong id="idCount">0</strong></div>
+    <div class="pill eng-only">RPM: <strong id="rpmHzVal" style="color:#10b981">0.0</strong> Hz</div>
+    <div class="pill eng-only">Doors/Lts: <strong id="bodyHzVal" style="color:#38bdf8">0.0</strong> Hz</div>
+    <div class="pill eng-only">Rate: <strong id="frameFps">0.0</strong>/s</div>
+    <div class="pill" id="dtcHeaderPill" style="cursor:pointer" title="Jump to System Errors & DTC Scanner" onclick="jumpToDiagnostics()">DTCs: <strong id="dtcHeaderVal">--</strong></div>
+    <div class="pill eng-only">IDs: <strong id="idCount">0</strong></div>
   </div>
 </header>
 
-<main>
+<!-- =======================================================================
+     VIEW 2: DRIVE COCKPIT (Clean Everyday Driving View — 100vh Zero Scroll)
+     ======================================================================= -->
+<section id="driveView" class="drive-shell">
+  <div class="drive-main">
+    <!-- Left: Speedometer + Gear + Odo -->
+    <div class="drive-col">
+      <div class="drive-card drive-gauge-card">
+        <svg class="drive-gauge-svg" viewBox="0 0 260 220" id="drvSpeedGauge">
+          <path id="drvSpeedBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
+          <path id="drvSpeedValArc" fill="none" stroke="url(#speedGrad)" stroke-width="14" stroke-linecap="round"/>
+          <g id="drvSpeedTicks"></g>
+          <g id="drvSpeedNeedle" transform="rotate(-135 130 130)">
+            <line x1="130" y1="130" x2="130" y2="38" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#818cf8" stroke-width="3"/>
+          </g>
+          <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="44" font-weight="900" id="drvSpeedDigital">0</text>
+          <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">KM/H</text>
+        </svg>
+        <div class="gauge-subrow" style="max-width:240px">
+          <span>MPH: <strong id="drvSpeedMph">0.0</strong></span>
+          <span>Cruise: <strong id="drvCruise">OFF</strong></span>
+        </div>
+      </div>
+
+      <div class="drive-card drive-gear-bar">
+        <div>
+          <div style="font-size:10px;font-family:var(--mono);color:var(--muted);letter-spacing:0.8px">7-SPEED AT</div>
+          <div style="font-family:var(--mono);font-size:12px;color:#cbd5e1;margin-top:2px">ODO <strong id="drvOdo">---,---</strong> km</div>
+        </div>
+        <div class="drive-gear-big" id="drvGear">--</div>
+      </div>
+    </div>
+
+    <!-- Center: Hero 3D Obsidian Black Infiniti M37 Stage -->
+    <div class="drive-col">
+      <div class="drive-card drive-stage-card">
+        <div class="drive-stage-top">
+          <div class="drive-turn" id="drvTurnL">&#9664;</div>
+          <div style="font-family:var(--mono);font-size:11px;font-weight:700;color:#cbd5e1;letter-spacing:0.9px">2012 INFINITI M37 · LIVE VEHICLE</div>
+          <div class="drive-turn" id="drvTurnR">&#9654;</div>
+        </div>
+        <div class="drive-3d-host" id="drive3dSlot">
+          <div class="corner-stat fl"><div class="cl">FL</div><div class="cv" id="drvWFL">0.0 km/h</div></div>
+          <div class="corner-stat fr"><div class="cl">FR</div><div class="cv" id="drvWFR">0.0 km/h</div></div>
+          <div class="corner-stat rl"><div class="cl">RL</div><div class="cv" id="drvWRL">0.0 km/h</div></div>
+          <div class="corner-stat rr"><div class="cl">RR</div><div class="cv" id="drvWRR">0.0 km/h</div></div>
+        </div>
+        <div id="driveCamSlot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div class="hu-lamp-strip">
+            <span class="hu-lamp" id="drvDoorWarn">DOORS OK</span>
+            <span class="hu-lamp" id="drvLampBrake">BRAKE</span>
+            <span class="hu-lamp" id="drvLampLow">XENON</span>
+            <span class="hu-lamp" id="drvLampHigh">HIGH</span>
+            <span class="hu-lamp" id="drvLampPark">PKB</span>
+          </div>
+          <div id="driveCamTarget"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: VQ37VHR Tachometer + Infiniti Steering Wheel -->
+    <div class="drive-col">
+      <div class="drive-card drive-gauge-card">
+        <svg class="drive-gauge-svg" viewBox="0 0 260 220" id="drvRpmGauge">
+          <path id="drvRpmBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
+          <path id="drvRpmRedArc" fill="none" stroke="rgba(239,68,68,0.42)" stroke-width="14" stroke-linecap="round"/>
+          <path id="drvRpmValArc" fill="none" stroke="url(#rpmGrad)" stroke-width="14" stroke-linecap="round"/>
+          <g id="drvRpmTicks"></g>
+          <g id="drvRpmNeedle" transform="rotate(-135 130 130)">
+            <line x1="130" y1="130" x2="130" y2="38" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#f43f5e" stroke-width="3"/>
+          </g>
+          <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="38" font-weight="900" id="drvRpmDigital">0</text>
+          <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">RPM · VQ37</text>
+        </svg>
+        <div class="gauge-subrow" style="max-width:240px">
+          <span>Throttle: <strong id="drvThrottle">0%</strong></span>
+          <span>G-Force: <strong id="drvAccelG">0.00g</strong></span>
+        </div>
+      </div>
+
+      <div class="drive-card drive-steer-mini">
+        <div class="drive-steer-slot" id="driveSteerSlot"></div>
+        <div style="text-align:right;font-family:var(--mono)">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:0.7px">STEERING ANGLE</div>
+          <div style="font-size:24px;font-weight:800;color:var(--cyan)" id="drvSteerDeg">0.0&deg;</div>
+          <div style="font-size:11px;color:var(--muted)">Brake Prs: <strong style="color:#f8fafc" id="drvBrakePrs">0</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Clean Vitals Strip -->
+  <div class="drive-bottom-strip">
+    <div class="drive-stat-pill"><span class="dl">Battery</span><span class="dv" id="drvVolt" style="color:#10b981">--.-V</span></div>
+    <div class="drive-stat-pill"><span class="dl">Coolant</span><span class="dv" id="drvCoolant">--&deg;C</span></div>
+    <div class="drive-stat-pill"><span class="dl">Outside</span><span class="dv" id="drvAmbient">--&deg;C</span></div>
+    <div class="drive-stat-pill"><span class="dl">Climate</span><span class="dv" id="drvHvac">OFF</span></div>
+    <div class="drive-stat-pill"><span class="dl">Engine</span><span class="dv" id="drvEngState">STANDBY</span></div>
+    <div class="drive-stat-pill" style="cursor:pointer" onclick="jumpToDiagnostics()"><span class="dl">System</span><span class="dv" id="drvDtcPill" style="color:#10b981">OK</span></div>
+  </div>
+</section>
+
+<!-- =======================================================================
+     VIEW 3: ULTRA-WIDE HEADUNIT COCKPIT (Wide, Low-Height Car Displays)
+     ======================================================================= -->
+<section id="headunitView" class="hu-shell">
+  <!-- Col 1: Giant Digital Speed + Gear + Status Lamps -->
+  <div class="hu-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="drive-turn" id="huTurnL">&#9664;</div>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.9px">SPEED</span>
+      <div class="drive-turn" id="huTurnR">&#9654;</div>
+    </div>
+
+    <div>
+      <div class="hu-speed-val" id="huSpeed">0</div>
+      <div class="hu-unit-row">
+        <span style="font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:1.2px">KM/H</span>
+        <span style="font-size:11px;color:var(--muted)"><strong style="color:#cbd5e1" id="huMph">0.0</strong> mph</span>
+      </div>
+      <div class="hu-bar-track"><div class="hu-bar-fill" id="huSpeedBar" style="width:0%;background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc)"></div></div>
+    </div>
+
+    <div class="hu-gear-row">
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted)">GEAR · 7AT</div>
+        <div style="font-family:var(--mono);font-size:10px;color:#94a3b8;margin-top:2px" id="huOdo">---,--- km</div>
+      </div>
+      <div class="hu-gear-big" id="huGear">--</div>
+    </div>
+
+    <div class="hu-lamp-strip">
+      <span class="hu-lamp" id="huLampBrake">BRAKE</span>
+      <span class="hu-lamp" id="huLampLow">LOW</span>
+      <span class="hu-lamp" id="huLampHigh">HIGH</span>
+      <span class="hu-lamp" id="huLampPark">PKB</span>
+      <span class="hu-lamp" id="huLampAc">A/C</span>
+      <span class="hu-lamp" id="huLampDoor">DOORS</span>
+    </div>
+  </div>
+
+  <!-- Col 2: Widescreen 3D Obsidian Black Infiniti M37 Live Stage -->
+  <div class="hu-panel hu-3d-panel">
+    <div class="hu-3d-host" id="hu3dSlot">
+      <div class="corner-stat fl"><div class="cl">FL</div><div class="cv" id="huWFL">0.0</div></div>
+      <div class="corner-stat fr"><div class="cl">FR</div><div class="cv" id="huWFR">0.0</div></div>
+      <div class="corner-stat rl"><div class="cl">RL</div><div class="cv" id="huWRL">0.0</div></div>
+      <div class="corner-stat rr"><div class="cl">RR</div><div class="cv" id="huWRR">0.0</div></div>
+    </div>
+    <div class="hu-stage-footer">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap" id="huDoorText">ALL DOORS CLOSED</span>
+      <div class="hu-cam-slot" id="huCamSlot"></div>
+    </div>
+  </div>
+
+  <!-- Col 3: Real Rotating Infiniti M37 Steering Wheel + Pedals -->
+  <div class="hu-panel hu-steer-panel">
+    <div style="width:100%;display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted)">
+      <span>STEERING</span>
+      <span id="huAccelG" style="color:#cbd5e1">0.00g</span>
+    </div>
+    <div class="hu-steer-slot" id="huSteerSlot"></div>
+    <div class="hu-steer-deg" id="huSteerDeg">0.0&deg;</div>
+    <div class="hu-pedals">
+      <div class="hu-pedal-row">
+        <span style="width:28px">THR</span>
+        <div class="hu-bar-track"><div class="hu-bar-fill" id="huThrBar" style="width:0%;background:linear-gradient(90deg,#10b981,#38bdf8)"></div></div>
+        <span style="width:30px;text-align:right;color:#e2e8f0" id="huThrTxt">0%</span>
+      </div>
+      <div class="hu-pedal-row">
+        <span style="width:28px">BRK</span>
+        <div class="hu-bar-track"><div class="hu-bar-fill" id="huBrkBar" style="width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+        <span style="width:30px;text-align:right;color:#e2e8f0" id="huBrkTxt">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Col 4: VQ37VHR RPM Tach Bar + 2x2 Vitals Tiles -->
+  <div class="hu-panel">
+    <div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.8px">VQ37VHR RPM</span>
+        <span style="font-family:var(--mono);font-size:10px;color:#f87171">REDLINE 7500</span>
+      </div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:2px">
+        <div class="hu-rpm-val" id="huRpm">0</div>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">CRUISE: <strong style="color:#e2e8f0" id="huCruise">OFF</strong></span>
+      </div>
+      <div class="hu-rpm-segments" id="huRpmSegs"></div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--dim)">
+        <span>0</span><span>2k</span><span>4k</span><span>6k</span><span style="color:#f87171">7.5</span><span style="color:#ef4444">9k</span>
+      </div>
+    </div>
+
+    <div class="hu-vitals-grid">
+      <div class="hu-tile"><div class="hl">BATTERY</div><div class="hv" id="huVolt" style="color:#10b981">--.-V</div></div>
+      <div class="hu-tile"><div class="hl">COOLANT</div><div class="hv" id="huCoolant">--&deg;C</div></div>
+      <div class="hu-tile"><div class="hl">OUTSIDE</div><div class="hv" id="huAmbient">--&deg;C</div></div>
+      <div class="hu-tile" style="cursor:pointer" onclick="jumpToDiagnostics()"><div class="hl">HVAC / DTC</div><div class="hv" id="huHvacDtc">OFF</div></div>
+    </div>
+  </div>
+</section>
+
+<main id="detailMain">
   <!-- ROW 1: INSTRUMENT CLUSTER (M37 260 KM/H + 7-SPD AT + 7500 RPM VQ37VHR REDLINE) -->
   <section class="cluster-grid">
     <!-- SPEEDOMETER -->
@@ -1067,229 +1755,20 @@
           </div>
         </div>
 
-        <div class="m37-visual-wrap">
-          <!-- High-detail Obsidian Black 2012 Infiniti M37 (Y51) Top-Down Studio Model -->
-          <svg class="m37-svg" viewBox="0 0 260 400" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <!-- Obsidian Black metallic body paint -->
-              <linearGradient id="m37Body" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#05070c"/>
-                <stop offset="14%" stop-color="#1b2230"/>
-                <stop offset="28%" stop-color="#0c1018"/>
-                <stop offset="50%" stop-color="#222b3c"/>
-                <stop offset="72%" stop-color="#0c1018"/>
-                <stop offset="86%" stop-color="#1b2230"/>
-                <stop offset="100%" stop-color="#05070c"/>
-              </linearGradient>
-              <!-- Hood specular sculpted wave reflection (signature Y51 fenders) -->
-              <linearGradient id="m37HoodGloss" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#334155" stop-opacity="0.55"/>
-                <stop offset="45%" stop-color="#0f172a" stop-opacity="0.15"/>
-                <stop offset="100%" stop-color="#475569" stop-opacity="0.35"/>
-              </linearGradient>
-              <!-- Dark tinted Infiniti glass -->
-              <linearGradient id="m37Glass" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#1e293b"/>
-                <stop offset="45%" stop-color="#050912"/>
-                <stop offset="100%" stop-color="#111a2c"/>
-              </linearGradient>
-              <!-- Chrome trim -->
-              <linearGradient id="m37Chrome" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#64748b"/>
-                <stop offset="50%" stop-color="#e2e8f0"/>
-                <stop offset="100%" stop-color="#64748b"/>
-              </linearGradient>
-              <!-- Xenon HID Headlight Cone -->
-              <linearGradient id="xenonCone" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.85"/>
-                <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.32"/>
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="highBeamCone" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-                <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.55"/>
-                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
-              </linearGradient>
-              <!-- Brake LED Rear Glow -->
-              <radialGradient id="brakeGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#ff2a2a" stop-opacity="0.95"/>
-                <stop offset="50%" stop-color="#ef4444" stop-opacity="0.48"/>
-                <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
-              </radialGradient>
-              <!-- Reverse White Glow -->
-              <radialGradient id="revGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-                <stop offset="100%" stop-color="#bae6fd" stop-opacity="0"/>
-              </radialGradient>
-              <!-- Turn Signal Amber Glow -->
-              <radialGradient id="amberGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#fbbf24" stop-opacity="1"/>
-                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-              </radialGradient>
-              <!-- Cabin interior warm glow visible when door opens -->
-              <linearGradient id="cabinGlow" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.55"/>
-                <stop offset="50%" stop-color="#1e1b4b" stop-opacity="0.1"/>
-                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.55"/>
-              </linearGradient>
-            </defs>
-
-            <!-- HEADLIGHT CONES (Front) -->
-            <g id="svgLowBeams" class="light-glow" opacity="0">
-              <polygon points="78,56 32,-12 108,-12" fill="url(#xenonCone)"/>
-              <polygon points="182,56 152,-12 228,-12" fill="url(#xenonCone)"/>
-            </g>
-            <g id="svgHighBeams" class="light-glow" opacity="0">
-              <polygon points="82,56 18,-25 124,-25" fill="url(#highBeamCone)"/>
-              <polygon points="178,56 136,-25 242,-25" fill="url(#highBeamCone)"/>
-            </g>
-
-            <!-- BRAKE TAIL LIGHT BLOOM (Rear) -->
-            <g id="svgBrakeLights" class="light-glow" opacity="0">
-              <ellipse cx="78" cy="364" rx="34" ry="20" fill="url(#brakeGlow)"/>
-              <ellipse cx="182" cy="364" rx="34" ry="20" fill="url(#brakeGlow)"/>
-              <!-- Center High-Mount Stop Lamp (CHMSL) in rear glass -->
-              <rect x="108" y="302" width="44" height="5" rx="2.5" fill="#ff3b3b" filter="drop-shadow(0 0 8px #ef4444)"/>
-            </g>
-
-            <!-- PARKING TAIL LIGHTS (Subtle Red Glow) -->
-            <g id="svgTailParking" class="light-glow" opacity="0">
-              <path d="M62,344 Q74,358 96,356" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
-              <path d="M198,344 Q186,358 164,356" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
-            </g>
-
-            <!-- REVERSE LAMPS (When in Gear R) -->
-            <g id="svgReverseLights" class="light-glow" opacity="0">
-              <ellipse cx="96" cy="360" rx="16" ry="12" fill="url(#revGlow)"/>
-              <ellipse cx="164" cy="360" rx="16" ry="12" fill="url(#revGlow)"/>
-              <rect x="88" y="352" width="14" height="4" rx="2" fill="#fff"/>
-              <rect x="158" y="352" width="14" height="4" rx="2" fill="#fff"/>
-            </g>
-
-            <!-- GROUND CONTACT SHADOW -->
-            <ellipse cx="130" cy="208" rx="76" ry="164" fill="rgba(0,0,0,0.68)"/>
-
-            <!-- 4 WHEELS (Tucked into sculpted M37 arches) -->
-            <rect x="51" y="92" width="13" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
-            <rect x="196" y="92" width="13" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
-            <rect x="51" y="268" width="13" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
-            <rect x="196" y="268" width="13" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
-
-            <!-- UNDER-BODY CABIN REVEAL (Glows warm amber if any door opens) -->
-            <rect id="svgCabinReveal" x="62" y="148" width="136" height="128" rx="14" fill="url(#cabinGlow)" opacity="0" class="light-glow"/>
-
-            <!-- MAIN SCULPTED 2012 INFINITI M37 (Y51) OBSIDIAN BLACK CHASSIS -->
-            <path d="M84,48
-                     Q130,36 176,48
-                     Q194,54 200,76
-                     C204,96 205,120 202,144
-                     L201,258
-                     C205,280 204,312 197,334
-                     Q190,354 172,358
-                     Q130,365 88,358
-                     Q70,354 63,334
-                     C56,312 55,280 59,258
-                     L58,144
-                     C55,120 56,96 60,76
-                     Q66,54 84,48 Z"
-                  fill="url(#m37Body)" stroke="#334155" stroke-width="1.8"/>
-
-            <!-- SIGNATURE Y51 INFINITI DOUBLE-ARCH CHROME FRONT GRILLE -->
-            <path d="M98,46 Q130,39 162,46 Q154,52 130,51 Q106,52 98,46 Z" fill="#090d14" stroke="url(#m37Chrome)" stroke-width="1.5"/>
-
-            <!-- SCULPTED M37 HOOD & WAVE FENDER CREASES -->
-            <path d="M72,66 Q76,105 78,142 Q130,130 182,142 Q184,105 188,66 Q130,52 72,66 Z" fill="url(#m37HoodGloss)"/>
-            <path d="M88,60 C92,92 94,116 96,136" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.3"/>
-            <path d="M172,60 C168,92 166,116 164,136" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.3"/>
-            <!-- Signature Y51 Fender Bulge Highlights -->
-            <path d="M64,74 C60,104 61,124 66,144" fill="none" stroke="rgba(226,232,240,0.22)" stroke-width="2" stroke-linecap="round"/>
-            <path d="M196,74 C200,104 199,124 194,144" fill="none" stroke="rgba(226,232,240,0.22)" stroke-width="2" stroke-linecap="round"/>
-
-            <!-- FRONT XENON HEADLIGHT HOUSINGS -->
-            <path id="hlLensL" d="M65,68 Q75,52 94,52 Q84,65 69,74 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            <path id="hlLensR" d="M195,68 Q185,52 166,52 Q176,65 191,74 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-
-            <!-- WINDSHIELD -->
-            <path d="M77,140 Q130,126 183,140 L174,180 Q130,173 86,180 Z" fill="url(#m37Glass)" stroke="#475569" stroke-width="1.4"/>
-            <!-- Windshield glass reflection -->
-            <path d="M90,144 Q112,139 135,141 L126,172 Q106,171 92,174 Z" fill="rgba(255,255,255,0.05)"/>
-
-            <!-- ROOF PANEL + TINTED MOONROOF -->
-            <path d="M86,180 Q130,174 174,180 L172,262 Q130,267 88,262 Z" fill="#0d1320" stroke="#334155" stroke-width="1.2"/>
-            <rect x="96" y="186" width="68" height="36" rx="6" fill="#04070d" stroke="#334155" stroke-width="1.2"/>
-            <path d="M102,190 L132,190 L118,218 L100,218 Z" fill="rgba(148,163,184,0.07)"/>
-            <!-- Roof specular lines -->
-            <line x1="89" y1="184" x2="89" y2="258" stroke="rgba(226,232,240,0.18)" stroke-width="1.5"/>
-            <line x1="171" y1="184" x2="171" y2="258" stroke="rgba(226,232,240,0.18)" stroke-width="1.5"/>
-            <!-- Shark fin antenna -->
-            <path d="M128,248 L130,236 L132,248 Z" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/>
-
-            <!-- REAR WINDOW -->
-            <path d="M88,262 Q130,267 172,262 L180,304 Q130,312 80,304 Z" fill="url(#m37Glass)" stroke="#475569" stroke-width="1.4"/>
-
-            <!-- REAR TRUNK DECKLID (Articulates open when trunk opens!) -->
-            <g id="svgTrunkGroup" class="m37-trunk">
-              <path d="M80,305 Q130,313 180,305 L188,342 Q130,356 72,342 Z" fill="#101726" stroke="#334155" stroke-width="1.4"/>
-              <!-- Chrome trunk lip finisher (signature M37) -->
-              <path d="M96,345 Q130,351 164,345" fill="none" stroke="url(#m37Chrome)" stroke-width="2" stroke-linecap="round"/>
-              <line id="svgTrunkEdge" x1="88" y1="354" x2="172" y2="354" stroke="#10b981" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
-            </g>
-
-            <!-- REAR LED TAIL LIGHT CLUSTERS -->
-            <path id="tlLensL" d="M64,332 Q72,350 96,353 L98,344 Q78,341 72,328 Z" fill="#450a0a" stroke="#7f1d1d" stroke-width="1"/>
-            <path id="tlLensR" d="M196,332 Q188,350 164,353 L162,344 Q182,341 188,328 Z" fill="#450a0a" stroke="#7f1d1d" stroke-width="1"/>
-            <!-- Dual chrome exhaust tips -->
-            <rect x="82" y="357" width="12" height="5" rx="2" fill="url(#m37Chrome)"/>
-            <rect x="166" y="357" width="12" height="5" rx="2" fill="url(#m37Chrome)"/>
-
-            <!-- ARTICULATING OBSIDIAN BLACK DOORS (4 individual sculpted door panels!) -->
-            <!-- FRONT LEFT (DRIVER) DOOR + SIDE MIRROR -->
-            <g id="svgDoorFL" class="m37-door" style="transform-origin: 60px 144px;">
-              <path d="M58,144 L66,146 L68,208 L59,208 Z" fill="#151d2d" stroke="#64748b" stroke-width="1.3"/>
-              <!-- Chrome window surround -->
-              <line x1="66" y1="150" x2="67" y2="206" stroke="url(#m37Chrome)" stroke-width="1.2"/>
-              <!-- Side mirror + turn signal repeater -->
-              <path d="M58,150 L44,154 L46,162 L59,160 Z" fill="#111827" stroke="#64748b" stroke-width="1"/>
-              <circle id="sigMirL" cx="48" cy="156" r="2.2" fill="#334155"/>
-              <!-- Door status LED edge -->
-              <line id="edgeFL" x1="58" y1="146" x2="58" y2="206" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- FRONT RIGHT (PASSENGER) DOOR + SIDE MIRROR -->
-            <g id="svgDoorFR" class="m37-door" style="transform-origin: 200px 144px;">
-              <path d="M202,144 L194,146 L192,208 L201,208 Z" fill="#151d2d" stroke="#64748b" stroke-width="1.3"/>
-              <line x1="194" y1="150" x2="193" y2="206" stroke="url(#m37Chrome)" stroke-width="1.2"/>
-              <path d="M202,150 L216,154 L214,162 L201,160 Z" fill="#111827" stroke="#64748b" stroke-width="1"/>
-              <circle id="sigMirR" cx="212" cy="156" r="2.2" fill="#334155"/>
-              <line id="edgeFR" x1="202" y1="146" x2="202" y2="206" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- REAR LEFT DOOR -->
-            <g id="svgDoorRL" class="m37-door" style="transform-origin: 59px 212px;">
-              <path d="M59,212 L68,212 L70,270 L60,268 Z" fill="#151d2d" stroke="#64748b" stroke-width="1.3"/>
-              <line x1="68" y1="214" x2="69" y2="266" stroke="url(#m37Chrome)" stroke-width="1.2"/>
-              <line id="edgeRL" x1="59" y1="214" x2="59" y2="266" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- REAR RIGHT DOOR -->
-            <g id="svgDoorRR" class="m37-door" style="transform-origin: 201px 212px;">
-              <path d="M201,212 L192,212 L190,270 L200,268 Z" fill="#151d2d" stroke="#64748b" stroke-width="1.3"/>
-              <line x1="192" y1="214" x2="191" y2="266" stroke="url(#m37Chrome)" stroke-width="1.2"/>
-              <line id="edgeRR" x1="201" y1="214" x2="201" y2="266" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- FRONT & REAR TURN SIGNAL GLOWS -->
-            <g id="svgTurnL" opacity="0">
-              <circle cx="67" cy="66" r="11" fill="url(#amberGlow)"/>
-              <circle cx="66" cy="342" r="11" fill="url(#amberGlow)"/>
-              <circle cx="48" cy="156" r="8" fill="url(#amberGlow)"/>
-            </g>
-            <g id="svgTurnR" opacity="0">
-              <circle cx="193" cy="66" r="11" fill="url(#amberGlow)"/>
-              <circle cx="194" cy="342" r="11" fill="url(#amberGlow)"/>
-              <circle cx="212" cy="156" r="8" fill="url(#amberGlow)"/>
-            </g>
-          </svg>
+        <div class="m37-visual-wrap" id="detail3dSlot">
+          <div class="m37-3d-viewport" id="m37Viewport3D">
+            <div style="display:grid;place-items:center;height:100%;font-family:var(--mono);font-size:12px;color:#64748b">Loading 3D 2012 Infiniti M37 (Y51)...</div>
+          </div>
+          <div class="m37-hint">Drag to rotate · Scroll to zoom</div>
+          <div id="detailCamSlot">
+            <div class="cam-pills" id="camPills">
+              <button class="cam-pill active" data-cam="hero">3/4 Studio</button>
+              <button class="cam-pill" data-cam="top">Top-Down</button>
+              <button class="cam-pill" data-cam="front">Front Lights</button>
+              <button class="cam-pill" data-cam="rear">Rear Brakes</button>
+              <button class="cam-pill" data-cam="spin">Auto-Spin</button>
+            </div>
+          </div>
         </div>
 
         <div class="wheel-col">
@@ -1323,17 +1802,12 @@
         <span class="tag">0x002 · 0x292</span>
       </div>
       <div class="steer-wrap">
-        <svg class="steer-svg" id="steerSvg" viewBox="0 0 160 160">
-          <circle cx="80" cy="80" r="66" fill="none" stroke="#1e293b" stroke-width="14"/>
-          <circle cx="80" cy="80" r="66" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-dasharray="14 400" stroke-dashoffset="7"/>
-          <rect x="76" y="8" width="8" height="14" rx="3" fill="#ef4444"/>
-          <line x1="20" y1="78" x2="140" y2="78" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
-          <line x1="80" y1="80" x2="80" y2="142" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
-          <circle cx="80" cy="80" r="22" fill="#0c1220" stroke="#475569" stroke-width="3"/>
-          <!-- Mini Infiniti mark in wheel center -->
-          <ellipse cx="80" cy="80" rx="11" ry="6" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
-          <path d="M74,84 L80,76 L86,84" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
-        </svg>
+        <div id="detailSteerSlot">
+          <div class="steer-wheel-box" id="steerWheelBox">
+            <div class="steer-tdc" title="Top Dead Center (0°)"></div>
+            <img class="steer-img" id="steerWheelImg" src="/assets/m37_steering_wheel.png" alt="2012 Infiniti M37 Steering Wheel" draggable="false" />
+          </div>
+        </div>
         <div class="steer-readout" id="steerDeg">0.0&deg;</div>
         <div class="steer-meta">
           <span>Rate: <strong id="steerRate">0.0</strong>&deg;/s</span>
@@ -1568,13 +2042,30 @@
   </section>
 </main>
 
-<!-- Android Head-Unit Bluetooth Adapter Picker Modal -->
+<!-- Connection Source Modal: ESP32 Wi-Fi Hub + Bluetooth OBD-II -->
 <div class="bt-modal-bg" id="btModalBg">
   <div class="bt-modal">
     <div class="card-title" style="margin-bottom:10px">
-      <span>Bluetooth OBD-II Adapter (Head Unit)</span>
+      <span>Connection: ESP32 Wi-Fi Hub &amp; Bluetooth</span>
       <button class="btn-toggle" onclick="closeBtModal()">Close</button>
     </div>
+
+    <!-- ESP32 Wi-Fi Hub Section (Best for Android Car Head Units!) -->
+    <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.32);border-radius:11px;padding:10px 12px;margin-bottom:12px">
+      <div style="font-family:var(--mono);font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:6px">ESP32 WI-FI HUB (M37-DASH · NO BLUETOOTH NEEDED ON HEAD UNIT)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px">
+        <input class="raw-input" id="espUrlInput" value="http://192.168.4.1" placeholder="http://192.168.4.1" style="flex:1;min-width:160px">
+        <button class="btn-primary" onclick="useEsp32Source()" style="padding:6px 11px">Use ESP32 Wi-Fi</button>
+        <button class="btn-toggle" onclick="useLocalSource()" style="padding:6px 10px">Use Local / BLE</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button class="btn-toggle" onclick="syncEspToHa()" style="border-color:rgba(16,185,129,0.5);color:#6ee7b7">Sync to Home Assistant Now</button>
+        <button class="btn-toggle" onclick="openEspPortal()">ESP32 Wi-Fi Setup &amp; Trips</button>
+        <span id="espSyncModalMsg" style="font-family:var(--mono);font-size:10px;color:var(--muted)">Source: Local</span>
+      </div>
+    </div>
+
+    <div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px">DIRECT BLUETOOTH ADAPTER (PHONE / ANDROID)</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <input class="raw-input" id="btMacInput" placeholder="MAC (e.g. 7B:B7:10:07:15:04)" value="7B:B7:10:07:15:04">
       <select class="raw-select" id="btTypeSelect">
@@ -1594,7 +2085,34 @@
   </div>
 </div>
 
+<!-- In-App ESP32 Setup & Trip Replay Overlay (works cleanly inside Android Head-Unit WebView!) -->
+<div class="bt-modal-bg" id="espPortalBg" style="padding:10px">
+  <div style="width:100%;height:100%;max-width:960px;background:#070c17;border:1px solid rgba(56,189,248,0.4);border-radius:14px;display:flex;flex-direction:column;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#0d1526;border-bottom:1px solid var(--border)">
+      <span style="font-family:var(--mono);font-size:12px;font-weight:800;color:#7dd3fc">ESP32 WI-FI SETUP · HOME ASSISTANT SYNC · TRIP GRAPHS</span>
+      <button class="btn-primary" onclick="closeEspPortal()" style="padding:5px 12px">&larr; Back to Dashboard</button>
+    </div>
+    <iframe id="espPortalFrame" src="about:blank" style="flex:1;width:100%;border:none;background:#070c17"></iframe>
+  </div>
+</div>
+
+<script src="/assets/three.min.js"></script>
+<script src="/assets/GLTFLoader.js"></script>
+<script src="/assets/m37_3d.js"></script>
 <script>
+let m37Scene = null;
+window.addEventListener("DOMContentLoaded", () => {
+  const vp = document.getElementById("m37Viewport3D");
+  if (vp && typeof window.initInfinitiM37Scene === "function") {
+    m37Scene = window.initInfinitiM37Scene(vp);
+  }
+  document.querySelectorAll("#camPills .cam-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#camPills .cam-pill").forEach(b => b.classList.toggle("active", b === btn));
+      if (m37Scene) m37Scene.setView(btn.dataset.cam);
+    });
+  });
+});
 const CAN_MAP = {
   "002": "Steering Angle Sensor (Angle & Rate)",
   "160": "VQ37VHR ECM Fast Frame",
@@ -1684,10 +2202,25 @@ function initGauge(bgId, ticksId, maxVal, majorStep, minorDiv, labelDiv, redStar
   }
 }
 
-// 2012 Infiniti M37: 260 km/h Speedo + 9000 RPM Tach (7500 RPM Redline)
+// 2012 Infiniti M37: 260 km/h Speedo + 9000 RPM Tach (7500 RPM Redline) — Detail + Drive Views
 initGauge("speedBgArc", "speedTicks", 260, 20, 2, 1, null);
 initGauge("rpmBgArc", "rpmTicks", 9000, 1000, 2, 1000, 7500);
 document.getElementById("rpmRedArc").setAttribute("d", arcPath(130, 130, 98, -135 + (7500/9000)*270, 135));
+
+initGauge("drvSpeedBgArc", "drvSpeedTicks", 260, 20, 2, 1, null);
+initGauge("drvRpmBgArc", "drvRpmTicks", 9000, 1000, 2, 1000, 7500);
+document.getElementById("drvRpmRedArc").setAttribute("d", arcPath(130, 130, 98, -135 + (7500/9000)*270, 135));
+
+// Build 18-segment VQ37VHR tachometer bar for Ultra-Wide Headunit View
+(function buildHuRpmBar() {
+  const host = document.getElementById("huRpmSegs");
+  if (!host) return;
+  for (let i = 0; i < 18; i++) {
+    const seg = document.createElement("div");
+    seg.className = "hu-rpm-seg" + (i >= 15 ? " redzone" : "");
+    host.appendChild(seg);
+  }
+})();
 
 const anim = { speed: 0, speedTgt: 0, rpm: 0, rpmTgt: 0 };
 function renderGauges() {
@@ -1696,13 +2229,41 @@ function renderGauges() {
 
   const sFrac = Math.max(0, Math.min(1, anim.speed / 260));
   const sDeg = -135 + sFrac * 270;
+  const sPath = sFrac > 0.002 ? arcPath(130, 130, 98, -135, sDeg) : "";
   document.getElementById("speedNeedle").setAttribute("transform", `rotate(${sDeg.toFixed(1)} 130 130)`);
-  document.getElementById("speedValArc").setAttribute("d", sFrac > 0.002 ? arcPath(130, 130, 98, -135, sDeg) : "");
+  document.getElementById("speedValArc").setAttribute("d", sPath);
+  const dsn = document.getElementById("drvSpeedNeedle");
+  if (dsn) {
+    dsn.setAttribute("transform", `rotate(${sDeg.toFixed(1)} 130 130)`);
+    document.getElementById("drvSpeedValArc").setAttribute("d", sPath);
+  }
 
   const rFrac = Math.max(0, Math.min(1, anim.rpm / 9000));
   const rDeg = -135 + rFrac * 270;
+  const rPath = rFrac > 0.002 ? arcPath(130, 130, 98, -135, rDeg) : "";
   document.getElementById("rpmNeedle").setAttribute("transform", `rotate(${rDeg.toFixed(1)} 130 130)`);
-  document.getElementById("rpmValArc").setAttribute("d", rFrac > 0.002 ? arcPath(130, 130, 98, -135, rDeg) : "");
+  document.getElementById("rpmValArc").setAttribute("d", rPath);
+  const drn = document.getElementById("drvRpmNeedle");
+  if (drn) {
+    drn.setAttribute("transform", `rotate(${rDeg.toFixed(1)} 130 130)`);
+    document.getElementById("drvRpmValArc").setAttribute("d", rPath);
+  }
+
+  // Headunit speed progress bar & 18-segment RPM bar
+  const huSB = document.getElementById("huSpeedBar");
+  if (huSB) huSB.style.width = (sFrac * 100).toFixed(1) + "%";
+  const segHost = document.getElementById("huRpmSegs");
+  if (segHost) {
+    const litCount = Math.round(rFrac * 18);
+    const segs = segHost.children;
+    for (let i = 0; i < segs.length; i++) {
+      let cls = "hu-rpm-seg" + (i >= 15 ? " redzone" : "");
+      if (i < litCount) {
+        cls += i >= 15 ? " lit-red" : (i >= 11 ? " lit-high" : (i >= 6 ? " lit-mid" : " lit-low"));
+      }
+      if (segs[i].className !== cls) segs[i].className = cls;
+    }
+  }
 
   requestAnimationFrame(renderGauges);
 }
@@ -1756,7 +2317,7 @@ function drawChart() {
 document.querySelectorAll(".mode-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const m = btn.dataset.mode;
-    fetch("/api/mode?m=" + encodeURIComponent(m)).catch(() => {});
+    fetch(apiUrl("/api/mode?m=" + encodeURIComponent(m) + "&set=" + encodeURIComponent(m))).catch(() => {});
     document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
   });
 });
@@ -1778,18 +2339,9 @@ function setLamp(id, on, cls) {
   document.getElementById(id).className = "lamp" + (on ? (" " + cls) : "");
 }
 
-function setM37Door(groupId, edgeId, chipId, label, isOpen, side) {
-  const grp = document.getElementById(groupId);
-  const edge = document.getElementById(edgeId);
+function setDoorChip(chipId, label, isOpen) {
   const chip = document.getElementById(chipId);
-  if (side === "T") {
-    grp.classList.toggle("open-trunk", isOpen);
-    edge.setAttribute("stroke", isOpen ? "#ef4444" : "#10b981");
-    edge.setAttribute("opacity", isOpen ? "1" : "0.5");
-  } else {
-    grp.classList.toggle(side === "L" ? "open-left" : "open-right", isOpen);
-    edge.setAttribute("stroke", isOpen ? "#ef4444" : "#10b981");
-  }
+  if (!chip) return;
   chip.className = "door-chip" + (isOpen ? " open" : "");
   chip.textContent = label + (isOpen ? ": OPEN" : ": Closed");
 }
@@ -1883,37 +2435,14 @@ function applyState(st) {
   const odo = Number(m.odometerKm || 0);
   document.getElementById("odoVal").textContent = odo > 0 ? odo.toLocaleString() : "---,---";
 
-  // Lights, Brakes, Reverse & Turn Signals on the 2012 Infiniti M37 model
+  // Lights, Brakes, Reverse & Turn Signals -> 3D Infiniti M37 Showroom + HUD
   const lt = m.lights || {};
   const braking = !!m.brakePedal;
-  const inReverse = (gear === "R");
 
   document.getElementById("turnLeft").classList.toggle("on", !!lt.turnLeft);
   document.getElementById("turnRight").classList.toggle("on", !!lt.turnRight);
 
-  const tL = document.getElementById("svgTurnL");
-  const tR = document.getElementById("svgTurnR");
-  tL.setAttribute("opacity", lt.turnLeft ? "1" : "0");
-  tL.classList.toggle("turn-blink", !!lt.turnLeft);
-  tR.setAttribute("opacity", lt.turnRight ? "1" : "0");
-  tR.classList.toggle("turn-blink", !!lt.turnRight);
-  document.getElementById("sigMirL").setAttribute("fill", lt.turnLeft ? "#fbbf24" : "#334155");
-  document.getElementById("sigMirR").setAttribute("fill", lt.turnRight ? "#fbbf24" : "#334155");
-
-  // Xenon Headlights & High Beams
-  document.getElementById("svgHighBeams").setAttribute("opacity", lt.highBeam ? "1" : "0");
-  document.getElementById("svgLowBeams").setAttribute("opacity", (!lt.highBeam && (lt.lowBeam || lt.parking)) ? (lt.lowBeam ? "0.95" : "0.35") : "0");
-  const hlFill = lt.highBeam ? "#ffffff" : (lt.lowBeam ? "#bae6fd" : (lt.parking ? "#fde68a" : "#1e293b"));
-  document.getElementById("hlLensL").setAttribute("fill", hlFill);
-  document.getElementById("hlLensR").setAttribute("fill", hlFill);
-
-  // Tail Lights, Brake Lights & Reverse Lights
-  document.getElementById("svgBrakeLights").setAttribute("opacity", braking ? "1" : "0");
-  document.getElementById("svgTailParking").setAttribute("opacity", (!braking && (lt.parking || lt.lowBeam || lt.highBeam)) ? "0.9" : "0");
-  document.getElementById("svgReverseLights").setAttribute("opacity", inReverse ? "1" : "0");
-  const tlFill = braking ? "#ff2a2a" : ((lt.parking || lt.lowBeam || lt.highBeam) ? "#dc2626" : "#450a0a");
-  document.getElementById("tlLensL").setAttribute("fill", tlFill);
-  document.getElementById("tlLensR").setAttribute("fill", tlFill);
+  if (m37Scene) m37Scene.updateTelemetry(m);
 
   // Brake status badge
   const chipBrake = document.getElementById("chipBrake");
@@ -1938,15 +2467,13 @@ function applyState(st) {
   document.getElementById("brakeText").textContent = brk + (braking ? " (ON)" : "");
   document.getElementById("brakeBar").style.width = Math.min(100, (brk / 100) * 100) + "%";
 
-  // Doors & Trunk (with interior cabin glow when any door opens!)
+  // Doors & Trunk chips
   const dr = m.doors || {};
-  setM37Door("svgDoorFL", "edgeFL", "chipFL", "FL", !!dr.fl, "L");
-  setM37Door("svgDoorFR", "edgeFR", "chipFR", "FR", !!dr.fr, "R");
-  setM37Door("svgDoorRL", "edgeRL", "chipRL", "RL", !!dr.rl, "L");
-  setM37Door("svgDoorRR", "edgeRR", "chipRR", "RR", !!dr.rr, "R");
-  setM37Door("svgTrunkGroup", "svgTrunkEdge", "chipTrunk", "Trunk", !!dr.trunk, "T");
-  const anyDoorOpen = !!(dr.fl || dr.fr || dr.rl || dr.rr);
-  document.getElementById("svgCabinReveal").setAttribute("opacity", anyDoorOpen ? "0.9" : "0");
+  setDoorChip("chipFL", "FL", !!dr.fl);
+  setDoorChip("chipFR", "FR", !!dr.fr);
+  setDoorChip("chipRL", "RL", !!dr.rl);
+  setDoorChip("chipRR", "RR", !!dr.rr);
+  setDoorChip("chipTrunk", "Trunk", !!dr.trunk);
 
   // Wheels & TPMS
   const wh = m.wheels || {};
@@ -1960,9 +2487,10 @@ function applyState(st) {
   document.getElementById("tRL").textContent = tp.rl > 0 ? tp.rl.toFixed(1) + " psi" : "TPMS idle";
   document.getElementById("tRR").textContent = tp.rr > 0 ? tp.rr.toFixed(1) + " psi" : "TPMS idle";
 
-  // Steering
+  // Steering (positive = clockwise right turn, negative = counter-clockwise left turn)
   const sDeg = Number(m.steeringDeg || 0);
-  document.getElementById("steerSvg").style.transform = `rotate(${-sDeg}deg)`;
+  const swEl = document.getElementById("steerWheelImg");
+  if (swEl) swEl.style.transform = `rotate(${sDeg}deg)`;
   document.getElementById("steerDeg").textContent = (sDeg > 0 ? "+" : "") + sDeg.toFixed(1) + "\u00B0";
   document.getElementById("steerRate").textContent = Number(m.steeringRate || 0).toFixed(1);
   document.getElementById("accelG").textContent = Number(m.accelG || 0).toFixed(2);
@@ -2037,6 +2565,102 @@ function applyState(st) {
   } else {
     alertEl.innerHTML = alerts.map(a => `<span class="alert-badge ${a.cls}">&#9888; ${a.txt}</span>`).join("");
   }
+
+  // Mirror live telemetry into DRIVE and HEADUNIT cockpit views
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  const speedInt = Math.round(speed);
+  const rpmInt = Math.round(rpm);
+  const mphStr = Number(m.speedMph || 0).toFixed(1);
+  const odoStr = odo > 0 ? odo.toLocaleString() : "---,---";
+  const cruiseStr = m.cruiseSetKmh > 0 ? (m.cruiseSetKmh + " km/h") : "OFF";
+  const steerStr = (sDeg > 0 ? "+" : "") + sDeg.toFixed(1) + "\u00B0";
+  const gStr = Number(m.accelG || 0).toFixed(2) + "g";
+  const vStr = v > 0 ? (v.toFixed(1) + "V") : "--.-V";
+  const vCol = v >= 13.0 ? "#10b981" : (v >= 12.1 ? "#38bdf8" : (v > 0 ? "#ef4444" : "#94a3b8"));
+  const cStr = (m.coolantC !== null && m.coolantC !== undefined) ? (Number(m.coolantC).toFixed(0) + "\u00B0C") : "--\u00B0C";
+  const aStr = (m.ambientC !== null && m.ambientC !== undefined) ? (Number(m.ambientC).toFixed(1) + "\u00B0C") : "--\u00B0C";
+  const hvacStr = m.hvacOn ? ("FAN " + m.hvacBlower) : "OFF";
+  const openDoors = [];
+  if (dr.fl) openDoors.push("FL");
+  if (dr.fr) openDoors.push("FR");
+  if (dr.rl) openDoors.push("RL");
+  if (dr.rr) openDoors.push("RR");
+  if (dr.trunk) openDoors.push("TRUNK");
+  const anyDoorOpen = openDoors.length > 0;
+  const dtcCnt = Number(st.dtcCount || 0);
+
+  // DRIVE view updates
+  setTxt("drvSpeedDigital", speedInt);
+  setTxt("drvSpeedMph", mphStr);
+  setTxt("drvCruise", cruiseStr);
+  setTxt("drvOdo", odoStr);
+  setTxt("drvGear", gear);
+  setTxt("drvRpmDigital", rpmInt);
+  setTxt("drvThrottle", thr.toFixed(0) + "%");
+  setTxt("drvAccelG", gStr);
+  setTxt("drvSteerDeg", steerStr);
+  setTxt("drvBrakePrs", brk);
+  setTxt("drvWFL", Number(wh.fl || 0).toFixed(1) + " km/h");
+  setTxt("drvWFR", Number(wh.fr || 0).toFixed(1) + " km/h");
+  setTxt("drvWRL", Number(wh.rl || 0).toFixed(1) + " km/h");
+  setTxt("drvWRR", Number(wh.rr || 0).toFixed(1) + " km/h");
+  setTxt("drvVolt", vStr);
+  const drvVEl = document.getElementById("drvVolt"); if (drvVEl) drvVEl.style.color = vCol;
+  setTxt("drvCoolant", cStr);
+  setTxt("drvAmbient", aStr);
+  setTxt("drvHvac", hvacStr);
+  setTxt("drvEngState", m.engineRunning ? "RUNNING" : (lt.ign ? "IGN ON" : "STANDBY"));
+  const drvDtcEl = document.getElementById("drvDtcPill");
+  if (drvDtcEl) {
+    drvDtcEl.textContent = dtcCnt > 0 ? (dtcCnt + " FAULT" + (dtcCnt > 1 ? "S" : "")) : "ALL OK";
+    drvDtcEl.style.color = dtcCnt > 0 ? "#ef4444" : "#10b981";
+  }
+  const setToggle = (id, on, cls) => { const el = document.getElementById(id); if (el) el.className = "hu-lamp" + (on ? (" " + cls) : ""); };
+  const tL = document.getElementById("drvTurnL"); if (tL) tL.classList.toggle("on", !!lt.turnLeft);
+  const tR = document.getElementById("drvTurnR"); if (tR) tR.classList.toggle("on", !!lt.turnRight);
+  setToggle("drvDoorWarn", anyDoorOpen, "on-amber");
+  setTxt("drvDoorWarn", anyDoorOpen ? ("OPEN: " + openDoors.join(" ")) : "DOORS OK");
+  setToggle("drvLampBrake", braking, "on-red");
+  setToggle("drvLampLow", !!lt.lowBeam, "on-cyan");
+  setToggle("drvLampHigh", !!lt.highBeam, "on-blue");
+  setToggle("drvLampPark", !!m.handbrake, "on-red");
+
+  // HEADUNIT view updates
+  setTxt("huSpeed", speedInt);
+  setTxt("huMph", mphStr);
+  setTxt("huOdo", odoStr + " km");
+  setTxt("huGear", gear);
+  setTxt("huRpm", rpmInt);
+  setTxt("huCruise", cruiseStr);
+  setTxt("huSteerDeg", steerStr);
+  setTxt("huAccelG", gStr);
+  setTxt("huThrTxt", thr.toFixed(0) + "%");
+  const huTB = document.getElementById("huThrBar"); if (huTB) huTB.style.width = Math.min(100, thr) + "%";
+  setTxt("huBrkTxt", brk);
+  const huBB = document.getElementById("huBrkBar"); if (huBB) huBB.style.width = Math.min(100, brk) + "%";
+  setTxt("huWFL", Number(wh.fl || 0).toFixed(1) + (tp.fl > 0 ? (" · " + tp.fl.toFixed(0) + "p") : ""));
+  setTxt("huWFR", Number(wh.fr || 0).toFixed(1) + (tp.fr > 0 ? (" · " + tp.fr.toFixed(0) + "p") : ""));
+  setTxt("huWRL", Number(wh.rl || 0).toFixed(1) + (tp.rl > 0 ? (" · " + tp.rl.toFixed(0) + "p") : ""));
+  setTxt("huWRR", Number(wh.rr || 0).toFixed(1) + (tp.rr > 0 ? (" · " + tp.rr.toFixed(0) + "p") : ""));
+  setTxt("huDoorText", anyDoorOpen ? ("OPEN: " + openDoors.join(", ")) : "ALL DOORS CLOSED");
+  const huDT = document.getElementById("huDoorText"); if (huDT) huDT.style.color = anyDoorOpen ? "#fcd34d" : "#8b9bb4";
+  setTxt("huVolt", vStr);
+  const huVEl = document.getElementById("huVolt"); if (huVEl) huVEl.style.color = vCol;
+  setTxt("huCoolant", cStr);
+  setTxt("huAmbient", aStr);
+  const huHD = document.getElementById("huHvacDtc");
+  if (huHD) {
+    huHD.textContent = dtcCnt > 0 ? (dtcCnt + " DTC") : hvacStr;
+    huHD.style.color = dtcCnt > 0 ? "#f87171" : "#f1f5f9";
+  }
+  const huTL = document.getElementById("huTurnL"); if (huTL) huTL.classList.toggle("on", !!lt.turnLeft);
+  const huTR = document.getElementById("huTurnR"); if (huTR) huTR.classList.toggle("on", !!lt.turnRight);
+  setToggle("huLampBrake", braking, "on-red");
+  setToggle("huLampLow", !!lt.lowBeam, "on-cyan");
+  setToggle("huLampHigh", !!lt.highBeam, "on-blue");
+  setToggle("huLampPark", !!m.handbrake, "on-red");
+  setToggle("huLampAc", !!m.acOn, "on-cyan");
+  setToggle("huLampDoor", anyDoorOpen, "on-amber");
 
   const moving = speed > 1.0;
   const lockTag = document.getElementById("safetyLockTag");
@@ -2119,7 +2743,7 @@ async function runDtcScan() {
   st.textContent = "Pausing live CAN briefly to scan all 12 modules (incl. SRS Airbag)...";
   appendActionLog("info", "Starting full 12-ECU CONSULT/UDS/OBD fault code scan...");
   try {
-    const res = await fetch("/api/diag/scan");
+    const res = await fetch(apiUrl("/api/diag/scan"));
     const data = await res.json();
     if (data.ecus) {
       renderDiagResults(data);
@@ -2145,7 +2769,7 @@ async function clearEcuDtc(ecuId) {
   st.textContent = `Clearing DTCs on ${label} and re-scanning...`;
   appendActionLog("info", `Sending Clear DTCs to ${label}...`);
   try {
-    const res = await fetch("/api/diag/clear?ecu=" + encodeURIComponent(ecuId));
+    const res = await fetch(apiUrl("/api/diag/clear?ecu=" + encodeURIComponent(ecuId)));
     const data = await res.json();
     if (data.diag) renderDiagResults(data.diag);
     st.textContent = data.message || "Clear complete";
@@ -2165,7 +2789,7 @@ document.querySelectorAll(".act-btn").forEach(btn => {
     btn.disabled = true;
     appendActionLog("info", `Triggering ${act}...`);
     try {
-      const res = await fetch("/api/action?name=" + encodeURIComponent(act));
+      const res = await fetch(apiUrl("/api/action?name=" + encodeURIComponent(act)));
       const data = await res.json();
       appendActionLog(data.ok ? "ok" : "err", `${data.message || act} [ses=${data.session || "--"} | rx=${data.response || "--"}]`);
     } catch (e) {
@@ -2184,7 +2808,7 @@ document.getElementById("btnSendRaw").addEventListener("click", async () => {
   if (!cmd) return;
   appendActionLog("info", `TX 0x${ecu} ${ses === "1" ? "[10C0] " : ""}${cmd}`);
   try {
-    const res = await fetch(`/api/diag/raw?ecu=${encodeURIComponent(ecu)}&cmd=${encodeURIComponent(cmd)}&ses=${ses}`);
+    const res = await fetch(apiUrl(`/api/diag/raw?ecu=${encodeURIComponent(ecu)}&cmd=${encodeURIComponent(cmd)}&ses=${ses}`));
     const data = await res.json();
     appendActionLog(data.ok ? "ok" : "err", `RX 0x${data.rxId || ecu}: ${data.response || data.message}`);
   } catch (e) {
@@ -2192,17 +2816,79 @@ document.getElementById("btnSendRaw").addEventListener("click", async () => {
   }
 });
 
+// Connection Source Manager (Local/BLE vs ESP32 Wi-Fi Hub @ http://192.168.4.1)
+let isAndroidApp = false;
+var apiBase = "";
+let activeEventSource = null;
+try { apiBase = localStorage.getItem("m37_api_base") || ""; } catch (_) {}
+
+function apiUrl(path) {
+  return (apiBase ? apiBase.replace(/\/+$/, "") : "") + path;
+}
+
 // Load cached scan results on page load if already scanned
-fetch("/api/diag").then(r => r.json()).then(d => {
+fetch(apiUrl("/api/diag")).then(r => r.json()).then(d => {
   if (d && d.ecus && d.ecus.length > 0) renderDiagResults(d);
 }).catch(() => {});
 
-// Android Head-Unit Bluetooth Picker
-let isAndroidApp = false;
+function updateSourceLabel() {
+  const el = document.getElementById("espSyncModalMsg");
+  if (el) el.textContent = apiBase ? ("Active: ESP32 (" + apiBase + ")") : "Active: Local / Bluetooth";
+  const inp = document.getElementById("espUrlInput");
+  if (inp && apiBase) inp.value = apiBase;
+}
+
+function useEsp32Source() {
+  const inp = document.getElementById("espUrlInput");
+  let url = (inp ? inp.value.trim() : "") || "http://192.168.4.1";
+  if (!/^https?:\/\//i.test(url)) url = "http://" + url;
+  apiBase = url.replace(/\/+$/, "");
+  try { localStorage.setItem("m37_api_base", apiBase); } catch (_) {}
+  updateSourceLabel();
+  connectStream();
+  closeBtModal();
+}
+
+function useLocalSource() {
+  apiBase = "";
+  try { localStorage.removeItem("m37_api_base"); } catch (_) {}
+  updateSourceLabel();
+  connectStream();
+  closeBtModal();
+}
+
+async function syncEspToHa() {
+  const msg = document.getElementById("espSyncModalMsg");
+  const base = apiBase || (document.getElementById("espUrlInput").value.trim() || "http://192.168.4.1");
+  if (msg) msg.textContent = "Syncing ESP32 trips to Home Assistant...";
+  try {
+    const r = await fetch(base.replace(/\/+$/, "") + "/api/sync");
+    const d = await r.json();
+    if (msg) msg.textContent = d.status || (d.ok ? "Synced!" : "Sync failed");
+  } catch (e) {
+    if (msg) msg.textContent = "Could not reach ESP32 (" + base + ")";
+  }
+}
+
+function openEspPortal() {
+  const base = apiBase || (document.getElementById("espUrlInput").value.trim() || "http://192.168.4.1");
+  closeBtModal();
+  const fr = document.getElementById("espPortalFrame");
+  if (fr) fr.src = base;
+  const bg = document.getElementById("espPortalBg");
+  if (bg) bg.classList.add("open");
+}
+function closeEspPortal() {
+  const bg = document.getElementById("espPortalBg");
+  if (bg) bg.classList.remove("open");
+  const fr = document.getElementById("espPortalFrame");
+  if (fr) fr.src = "about:blank";
+}
+
 function openBtModal() {
-  if (!isAndroidApp) return;
   document.getElementById("btModalBg").classList.add("open");
-  scanBtDevices();
+  updateSourceLabel();
+  if (isAndroidApp) scanBtDevices();
 }
 function closeBtModal() {
   document.getElementById("btModalBg").classList.remove("open");
@@ -2225,7 +2911,7 @@ async function scanBtDevices() {
       </div>
     `).join("") || `<div style="font-family:var(--mono);font-size:11px;color:#94a3b8;padding:8px">No devices found. Ensure Bluetooth is ON and adapter is powered.</div>`;
   } catch (e) {
-    msg.textContent = "Bluetooth scan available in Android APK.";
+    msg.textContent = "Direct Bluetooth scan is only in the Android APK (use ESP32 Wi-Fi above!).";
   }
 }
 async function pickBtDevice(mac, name) {
@@ -2240,17 +2926,87 @@ async function connectBtManual() {
 }
 
 function connectStream() {
-  const es = new EventSource("/api/stream");
+  if (activeEventSource) {
+    try { activeEventSource.close(); } catch (_) {}
+    activeEventSource = null;
+  }
+  const url = apiUrl("/api/stream");
+  const es = new EventSource(url);
+  activeEventSource = es;
   es.onmessage = (ev) => {
     try { applyState(JSON.parse(ev.data)); } catch (e) {}
   };
   es.onerror = () => {
     document.getElementById("connDot").className = "dot err";
-    document.getElementById("connText").textContent = "Stream reconnecting...";
+    document.getElementById("connText").textContent = apiBase ? ("Reconnecting " + apiBase + "...") : "Stream reconnecting...";
   };
 }
+// Multi-View Switcher (DETAIL / DRIVE / HEADUNIT) — cleanly reparents single 3D WebGL viewport + steering wheel!
+let currentDashView = "detail";
+function setDashboardView(view) {
+  if (!["detail", "drive", "headunit"].includes(view)) view = "detail";
+  currentDashView = view;
+  document.body.classList.remove("view-detail", "view-drive", "view-headunit");
+  document.body.classList.add("view-" + view);
+  document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+
+  const vp = document.getElementById("m37Viewport3D");
+  const camPills = document.getElementById("camPills");
+  const swBox = document.getElementById("steerWheelBox");
+
+  if (view === "detail") {
+    const d3d = document.getElementById("detail3dSlot");
+    if (d3d && vp) d3d.insertBefore(vp, d3d.firstChild);
+    const dCam = document.getElementById("detailCamSlot");
+    if (dCam && camPills) dCam.appendChild(camPills);
+    const dSw = document.getElementById("detailSteerSlot");
+    if (dSw && swBox) dSw.appendChild(swBox);
+  } else if (view === "drive") {
+    const dr3d = document.getElementById("drive3dSlot");
+    if (dr3d && vp) dr3d.insertBefore(vp, dr3d.firstChild);
+    const drCam = document.getElementById("driveCamTarget");
+    if (drCam && camPills) drCam.appendChild(camPills);
+    const drSw = document.getElementById("driveSteerSlot");
+    if (drSw && swBox) drSw.appendChild(swBox);
+  } else if (view === "headunit") {
+    const hu3d = document.getElementById("hu3dSlot");
+    if (hu3d && vp) hu3d.insertBefore(vp, hu3d.firstChild);
+    const huCam = document.getElementById("huCamSlot");
+    if (huCam && camPills) huCam.appendChild(camPills);
+    const huSw = document.getElementById("huSteerSlot");
+    if (huSw && swBox) huSw.appendChild(swBox);
+  }
+
+  try { localStorage.setItem("m37_dash_view", view); } catch (_) {}
+  requestAnimationFrame(() => {
+    if (m37Scene && typeof m37Scene.resizeNow === "function") m37Scene.resizeNow();
+    if (view === "detail") drawChart();
+  });
+}
+
+function jumpToDiagnostics() {
+  if (currentDashView !== "detail") setDashboardView("detail");
+  setTimeout(() => {
+    const el = document.getElementById("diagSection");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  }, 60);
+}
+
+// Initialize view from URL (?view=drive|headunit|detail), saved preference, or auto-detect ultra-wide head unit
+(function initDashboardView() {
+  const qp = new URLSearchParams(window.location.search).get("view");
+  let saved = "";
+  try { saved = localStorage.getItem("m37_dash_view") || ""; } catch (_) {}
+  const autoWide = (window.innerWidth / Math.max(1, window.innerHeight) >= 1.95) ? "headunit" : "detail";
+  const initial = (qp && ["detail", "drive", "headunit"].includes(qp.toLowerCase())) ? qp.toLowerCase() : (saved || autoWide);
+  setDashboardView(initial);
+})();
+
 connectStream();
-window.addEventListener("resize", drawChart);
+window.addEventListener("resize", () => {
+  if (currentDashView === "detail") drawChart();
+  if (m37Scene && typeof m37Scene.resizeNow === "function") m37Scene.resizeNow();
+});
 </script>
 </body>
 </html>

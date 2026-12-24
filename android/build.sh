@@ -38,9 +38,12 @@ echo "  Platform    : $(basename "$(dirname "$ANDROID_JAR")")"
 java -version
 javac -version
 
-# Always keep Android asset index.html synced with root index.html
+# Always keep Android assets synced with root index.html & assets/*
 mkdir -p "$APP_DIR/assets"
 cp "$ROOT_DIR/index.html" "$APP_DIR/assets/index.html"
+if [ -d "$ROOT_DIR/assets" ]; then
+  cp -f "$ROOT_DIR/assets/"* "$APP_DIR/assets/"
+fi
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex"

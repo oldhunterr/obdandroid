@@ -1303,6 +1303,25 @@ public class ObdEngine {
                 j.arg1 = getParam(query, "ecu"); j.arg2 = getParam(query, "cmd");
                 j.useSession = "1".equals(getParam(query, "ses"));
                 sendResp(os, "200 OK", "application/json; charset=utf-8", execDiagSync(j, 15000).getBytes(StandardCharsets.UTF_8));
+            } else if (path.startsWith("/assets/")) {
+                String fname = path.substring("/assets/".length());
+                if (fname.contains("..") || fname.contains("/")) {
+                    sendResp(os, "403 Forbidden", "text/plain", "Forbidden".getBytes(StandardCharsets.UTF_8));
+                } else {
+                    try (InputStream ais = appCtx.getAssets().open(fname);
+                         ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = ais.read(buf)) > 0) bos.write(buf, 0, n);
+                        String mime = fname.endsWith(".js") ? "application/javascript; charset=utf-8"
+                                    : fname.endsWith(".png") ? "image/png"
+                                    : fname.endsWith(".glb") ? "model/gltf-binary"
+                                    : "application/octet-stream";
+                        sendResp(os, "200 OK", mime, bos.toByteArray());
+                    } catch (IOException ex) {
+                        sendResp(os, "404 Not Found", "text/plain", "Asset not found".getBytes(StandardCharsets.UTF_8));
+                    }
+                }
             } else if ("/".equals(path) || "/index.html".equals(path)) {
                 sendResp(os, "200 OK", "text/html; charset=utf-8", cachedIndexHtml);
             } else {

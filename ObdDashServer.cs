@@ -1490,8 +1490,10 @@ class ObdDashServer {
                 string fname = Path.GetFileName(path);
                 string assetPath = Path.Combine(Path.Combine(_baseDir, "assets"), fname);
                 if (File.Exists(assetPath)) {
-                    string mime = fname.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png"
+                    string mime = fname.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ? "application/javascript; charset=utf-8"
+                                : fname.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png"
                                 : fname.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ? "image/jpeg"
+                                : fname.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ? "model/gltf-binary"
                                 : "application/octet-stream";
                     SendHttpResponse(ns, "200 OK", mime, File.ReadAllBytes(assetPath));
                 } else {
