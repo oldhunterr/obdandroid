@@ -1,0 +1,2043 @@
+/* ============================================================================
+   2012 INFINITI M37 (Y51) — ANDROID CAR HEAD-UNIT TOUCHSCREEN HMI THEME
+   Luxury Obsidian & Fine-Vision Sapphire Night-Cockpit Design System
+   Targets: 1024x600 · 1280x720 · 1920x720 Head Units + 1440x900+ Desktop
+   ============================================================================ */
+
+:root {
+  /* Core Infiniti Y51 Night-Cockpit Palette (extends existing index.html tokens) */
+  --hmi-bg-deep: #04070e;
+  --hmi-bg-cockpit:
+    radial-gradient(ellipse 64% 58% at 50% 48%, rgba(28, 52, 98, 0.42) 0%, rgba(10, 17, 33, 0.74) 48%, #04070e 100%);
+  --hmi-glass: linear-gradient(168deg, rgba(16, 26, 46, 0.84) 0%, rgba(8, 13, 25, 0.94) 100%);
+  --hmi-glass-hi: linear-gradient(165deg, rgba(22, 36, 64, 0.92) 0%, rgba(10, 16, 30, 0.96) 100%);
+  --hmi-surface: rgba(7, 12, 24, 0.78);
+  --hmi-border: rgba(148, 163, 184, 0.16);
+  --hmi-border-hi: rgba(165, 180, 252, 0.30);
+  --hmi-sapphire: #818cf8;
+  --hmi-sapphire-glow: rgba(129, 140, 248, 0.42);
+  --hmi-cyan-glow: rgba(56, 189, 248, 0.42);
+  --hmi-amber-glow: rgba(245, 158, 11, 0.38);
+  --hmi-red-glow: rgba(239, 68, 68, 0.45);
+  --hmi-emerald-glow: rgba(16, 185, 129, 0.38);
+
+  /* Automotive Touch Ergonomics & Shell Geometry */
+  --touch-min: 48px;
+  --touch-lg: 54px;
+  --hmi-topbar-h: 56px;
+  --hmi-dock-h: 68px;
+  --hmi-gap: 10px;
+  --hmi-pad: 12px;
+  --hmi-pad-y: 12px;
+  --hmi-radius: 16px;
+  --hmi-radius-sm: 12px;
+  --hmi-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================================
+   1. TRUE 100VH ZERO-SCROLL AUTOMOTIVE SHELL
+   ============================================================================ */
+
+html,
+body.hmi-mode {
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.hmi-mode {
+  display: flex;
+  flex-direction: column;
+  background: var(--hmi-bg-cockpit);
+  background-color: var(--hmi-bg-deep);
+  color: var(--text, #f1f5f9);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hide legacy multi-view sections if present alongside the carousel shell */
+body.hmi-mode #driveView,
+body.hmi-mode #headunitView {
+  display: none !important;
+}
+
+/* Keep Engineer's #detailMain visible when hosted inside Page 3 */
+body.hmi-mode #hmiPageEngineer #detailMain {
+  display: flex !important;
+  flex-direction: column;
+  gap: 14px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Manifest-gated capability helper */
+.hmi-cap-hidden {
+  display: none !important;
+}
+
+/* Universal touch ergonomics for buttons & interactive tiles */
+body.hmi-mode button,
+body.hmi-mode .hmi-tab,
+body.hmi-mode .hmi-tile,
+body.hmi-mode .cam-pill,
+body.hmi-mode .sim-btn,
+body.hmi-mode .act-btn,
+body.hmi-mode .btn-primary,
+body.hmi-mode .btn-danger,
+body.hmi-mode .btn-toggle,
+body.hmi-mode .mode-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+
+body.hmi-mode button:focus-visible,
+body.hmi-mode input:focus-visible,
+body.hmi-mode select:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Tabular figures on all live telemetry readouts to eliminate jitter */
+.hmi-num,
+#huSpeed,
+#huMph,
+#huRpm,
+#huGear,
+#huOdo,
+#huSteerDeg,
+#huVolt,
+#huCoolant,
+#huAmbient,
+#drvEngState,
+#huHvacDtc,
+#speedDigital,
+#rpmDigital,
+#gearBig,
+#odoVal,
+#steerDeg {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   2. SLIM TOUCH TOPBAR
+   ============================================================================ */
+
+.hmi-topbar {
+  height: var(--hmi-topbar-h);
+  flex: 0 0 var(--hmi-topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 14px;
+  background: linear-gradient(180deg, rgba(8, 13, 26, 0.96) 0%, rgba(5, 9, 19, 0.88) 100%);
+  border-bottom: 1px solid rgba(165, 180, 252, 0.18);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.48);
+  position: relative;
+  z-index: 60;
+  flex-wrap: nowrap;
+}
+
+.hmi-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.hmi-topbar .infiniti-emblem {
+  width: 48px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #1d2840, #090e1a);
+  border: 1px solid rgba(203, 213, 225, 0.30);
+  box-shadow: 0 0 20px rgba(129, 140, 248, 0.28);
+}
+
+.hmi-brand-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hmi-topbar .brand-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #f8fafc;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hmi-topbar .trim-badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(129, 140, 248, 0.14);
+  border: 1px solid rgba(165, 180, 252, 0.32);
+  color: #c7d2fe;
+}
+
+.hmi-topbar .brand-sub {
+  font-size: 11px;
+  color: var(--muted, #8b9bb4);
+  font-family: var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 42vw;
+}
+
+.hmi-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hmi-top-pill,
+.hmi-top-btn {
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hmi-border);
+  color: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s var(--hmi-ease), background 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+
+.hmi-top-pill:hover,
+.hmi-top-btn:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.hmi-top-pill:active,
+.hmi-top-btn:active {
+  transform: scale(0.96);
+}
+
+.hmi-top-pill strong {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.hmi-top-btn--sim {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.50);
+  color: #fde68a;
+  padding: 0 16px;
+}
+
+.hmi-top-btn--sim.active,
+body.hmi-sim-open .hmi-top-btn--sim {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.34), rgba(217, 119, 6, 0.42));
+  border-color: #fbbf24;
+  color: #ffffff;
+  box-shadow: 0 0 18px var(--hmi-amber-glow);
+}
+
+/* ============================================================================
+   3. SWIPEABLE 4-PAGE CAROUSEL SHELL
+   ============================================================================ */
+
+.hmi-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  touch-action: pan-y;
+}
+
+.hmi-track {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.34s var(--hmi-ease);
+  will-change: transform;
+}
+
+.hmi-track.is-dragging {
+  transition: none !important;
+}
+
+.hmi-page {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  /* Opaque cockpit backdrop inside .hmi-track stacking context so mix-blend-mode: screen light sprites never turn into a black box */
+  background: var(--hmi-bg-cockpit);
+  background-color: var(--hmi-bg-deep);
+}
+
+/* Internal vertical scroll container for Diagnostics, Engineer, and compact Controls */
+.hmi-page-scroll {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+  padding: var(--hmi-pad);
+}
+
+/* Prevent flex-column scroll containers from squishing/clipping cards */
+.hmi-page-scroll > * {
+  flex-shrink: 0;
+}
+
+.hmi-page-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.hmi-page-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+.hmi-page-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 99px;
+}
+
+/* ============================================================================
+   4. SHARED LUXURY GLASS CARDS & SECTION HEADERS
+   ============================================================================ */
+
+.hmi-card {
+  background: var(--hmi-glass);
+  border: 1px solid var(--hmi-border);
+  border-top-color: rgba(203, 213, 225, 0.22);
+  border-radius: var(--hmi-radius);
+  padding: 12px 14px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.hmi-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hmi-card-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.hmi-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   5. HUGE CENTERED TRANSPARENT INFINITI M37 HERO STAGE
+   ============================================================================ */
+
+.hmi-car-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  position: relative;
+  isolation: auto;
+  z-index: auto;
+  padding: 2px 4px 0;
+  gap: 6px;
+}
+
+.hmi-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 8px;
+  flex-shrink: 0;
+  z-index: 12;
+}
+
+.hmi-hero-top .drive-turn {
+  font-size: 26px;
+  line-height: 1;
+  width: 40px;
+  text-align: center;
+  color: rgba(148, 163, 184, 0.18);
+  transition: color 0.1s, text-shadow 0.1s;
+}
+
+.hmi-hero-top .drive-turn.on {
+  color: #10b981;
+  text-shadow: 0 0 22px rgba(16, 185, 129, 0.95);
+}
+
+.hmi-status-banner {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(9, 15, 29, 0.62);
+  border: 1px solid rgba(165, 180, 252, 0.22);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72%;
+}
+
+/* Transparent Car Stage with Ambient Studio Floor Spotlight (Zero Dark Box!) */
+.hmi-car-stage {
+  position: relative;
+  isolation: auto;
+  z-index: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Subtle elliptical Infiniti showroom floor spotlight + reflection hairline painted directly without creating a stacking context */
+  background:
+    linear-gradient(90deg, transparent 16%, rgba(165, 180, 252, 0.22) 50%, transparent 84%) center 88% / 100% 1px no-repeat,
+    radial-gradient(ellipse 52% 28% at 50% 80%, rgba(56, 189, 248, 0.14) 0%, rgba(129, 140, 248, 0.08) 44%, transparent 76%);
+  border: none;
+  border-radius: 18px;
+  overflow: visible;
+}
+
+/* Ensure the single shared sprite viewport NEVER creates an isolated backdrop root so mix-blend-mode: screen lights blend seamlessly */
+body.hmi-mode #m37Viewport3D,
+body.hmi-mode .m37-3d-viewport {
+  isolation: auto !important;
+  z-index: auto !important;
+}
+
+body.hmi-mode .hmi-car-stage #m37Viewport3D,
+body.hmi-mode .hmi-car-stage .m37-3d-viewport {
+  position: relative;
+  isolation: auto !important;
+  z-index: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body.hmi-mode .hmi-car-stage #m37Viewport3D.mode-3d {
+  background: radial-gradient(ellipse at 50% 60%, rgba(17, 28, 51, 0.85) 0%, rgba(5, 8, 17, 0.72) 74%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
+  border-radius: 16px !important;
+}
+
+/* Hide legacy tiny overlay hint on Cockpit & Controls so car image is 100% clean */
+body.hmi-mode .hmi-car-hero .m37-hint {
+  display: none;
+}
+
+/* Corner wheel/TPMS overlays on Controls showcase */
+body.hmi-mode .hmi-car-stage .corner-stat {
+  z-index: 12;
+  padding: 7px 11px;
+  border-radius: 11px;
+  background: rgba(7, 12, 24, 0.78);
+  border: 1px solid rgba(165, 180, 252, 0.22);
+  backdrop-filter: blur(8px);
+}
+body.hmi-mode .hmi-car-stage .corner-stat .cl {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.8px;
+}
+body.hmi-mode .hmi-car-stage .corner-stat .cv {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-top: 1px;
+}
+
+/* Large Touch-Friendly Camera Angle Pills (>= 48px!) */
+.hmi-hero-cam {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 4px;
+  z-index: 12;
+}
+.hmi-hero-cam::-webkit-scrollbar {
+  display: none;
+}
+
+body.hmi-mode #camPills,
+body.hmi-mode .cam-pills {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 0;
+  padding: 2px;
+}
+
+body.hmi-mode .cam-pill {
+  min-height: var(--touch-min);
+  min-width: 72px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: rgba(12, 20, 38, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #cbd5e1;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.12s var(--hmi-ease), background 0.16s, border-color 0.16s, box-shadow 0.16s, color 0.16s;
+}
+
+body.hmi-mode .cam-pill:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #ffffff;
+}
+
+body.hmi-mode .cam-pill:active {
+  transform: scale(0.95);
+}
+
+body.hmi-mode .cam-pill.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(99, 102, 241, 0.42));
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow:
+    0 0 20px rgba(56, 189, 248, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Keep 3D WebGL toggle cleanly out of Cockpit/Controls camera pills (available in Page 3 Engineer) */
+body.hmi-mode[data-hmi-page="0"] #camPills #btnRenderMode,
+body.hmi-mode[data-hmi-page="1"] #camPills #btnRenderMode {
+  display: none;
+}
+
+/* ============================================================================
+   6. PAGE 0 — COCKPIT (ZERO-SCROLL HERO DRIVING VIEW)
+   ============================================================================ */
+
+.hmi-cockpit-wrap {
+  height: 100%;
+  width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: var(--hmi-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hmi-gap);
+  min-height: 0;
+}
+
+/* Center transparent M37 hero takes ~56% of width, flanked cleanly by Left & Right telemetry */
+.hmi-cockpit-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(215px, 0.88fr) minmax(440px, 2.34fr) minmax(215px, 0.88fr);
+  gap: var(--hmi-gap);
+  align-items: stretch;
+}
+
+.hmi-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hmi-gap);
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Left Col: Speedometer Card */
+.hmi-speed-card {
+  flex: 1.08 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hmi-speed-card > div:not(.hmi-card-head) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.hmi-speed-readout {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.hmi-speed-val,
+body.hmi-mode .hmi-speed-card .hu-speed-val {
+  font-family: var(--mono);
+  font-size: clamp(54px, 11.2vh, 92px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -2.5px;
+  color: #ffffff;
+  text-shadow: 0 0 32px rgba(56, 189, 248, 0.34);
+}
+
+.hmi-speed-unit {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cyan, #38bdf8);
+  letter-spacing: 1.4px;
+}
+
+.hmi-speed-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted, #8b9bb4);
+  margin-top: 4px;
+}
+.hmi-speed-meta strong {
+  color: #f1f5f9;
+  font-weight: 800;
+}
+
+.hmi-bar-track,
+body.hmi-mode .hu-bar-track {
+  height: 10px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.hmi-bar-fill,
+body.hmi-mode .hu-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.08s linear;
+}
+
+/* Left Col: Gear & Odometer Card */
+.hmi-gear-card {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.hmi-gear-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hmi-gear-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--muted, #8b9bb4);
+}
+
+.hmi-odo-text {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.hmi-gear-big,
+body.hmi-mode .hmi-gear-card .hu-gear-big {
+  font-family: var(--mono);
+  font-size: clamp(34px, 6.5vh, 54px);
+  font-weight: 900;
+  line-height: 1;
+  color: #e0e7ff;
+  text-shadow: 0 0 26px var(--hmi-sapphire-glow);
+  min-width: 54px;
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(129, 140, 248, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.36);
+}
+
+/* Left Col: High-Contrast Telltales */
+.hmi-lamps-card {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+}
+
+.hmi-lamp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+body.hmi-mode .hmi-lamp-grid .hu-lamp {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  border-radius: 8px;
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  color: #5b6b84;
+  transition: all 0.12s;
+}
+body.hmi-mode .hmi-lamp-grid .hu-lamp.on-cyan  { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #e0f2fe; box-shadow: 0 0 12px rgba(56, 189, 248, 0.32); }
+body.hmi-mode .hmi-lamp-grid .hu-lamp.on-blue  { background: rgba(59, 130, 246, 0.28); border-color: #60a5fa; color: #eff6ff; box-shadow: 0 0 14px rgba(59, 130, 246, 0.40); }
+body.hmi-mode .hmi-lamp-grid .hu-lamp.on-amber { background: rgba(245, 158, 11, 0.24); border-color: #f59e0b; color: #fef3c7; box-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
+body.hmi-mode .hmi-lamp-grid .hu-lamp.on-red   { background: rgba(239, 68, 68, 0.26);  border-color: #ef4444; color: #fee2e2; box-shadow: 0 0 14px rgba(239, 68, 68, 0.45); }
+body.hmi-mode .hmi-lamp-grid .hu-lamp.on-green { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #d1fae5; box-shadow: 0 0 12px rgba(16, 185, 129, 0.35); }
+
+/* Right Col: VQ37VHR RPM Card */
+.hmi-rpm-card {
+  flex: 0.92 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hmi-rpm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hmi-rpm-val,
+body.hmi-mode .hmi-rpm-card .hu-rpm-val {
+  font-family: var(--mono);
+  font-size: clamp(36px, 7.6vh, 62px);
+  font-weight: 900;
+  line-height: 0.98;
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(168, 85, 247, 0.32);
+}
+
+.hmi-rpm-redline {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: #f87171;
+  letter-spacing: 0.6px;
+}
+
+body.hmi-mode .hmi-rpm-card .hu-rpm-segments {
+  height: clamp(18px, 4vh, 28px);
+  gap: 4px;
+  margin: 8px 0 4px;
+}
+
+.hmi-rpm-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+/* Right Col: OEM Steering Wheel + Pedals Card */
+.hmi-steer-card {
+  flex: 1.25 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hmi-steer-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted, #8b9bb4);
+}
+
+.hmi-steer-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body.hmi-mode .hmi-steer-slot .steer-wheel-box {
+  width: clamp(94px, 19.5vh, 148px);
+  height: clamp(94px, 19.5vh, 148px);
+}
+body.hmi-mode .hmi-steer-slot .steer-img {
+  width: clamp(90px, 18.8vh, 144px);
+  height: clamp(90px, 18.8vh, 144px);
+}
+
+.hmi-steer-readout-row {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hmi-steer-deg,
+body.hmi-mode .hmi-steer-card .hu-steer-deg {
+  font-family: var(--mono);
+  font-size: clamp(20px, 3.8vh, 28px);
+  font-weight: 900;
+  color: var(--cyan, #38bdf8);
+  line-height: 1;
+}
+
+.hmi-pedals {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hmi-pedal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted, #8b9bb4);
+}
+
+.hmi-pedal-row .hmi-bar-track,
+.hmi-pedal-row .hu-bar-track {
+  flex: 1;
+  margin: 0;
+  height: 8px;
+}
+
+.hmi-pedal-val {
+  min-width: 36px;
+  text-align: right;
+  color: #f1f5f9;
+  font-weight: 800;
+}
+
+/* Bottom Cockpit Glance Vitals Strip */
+.hmi-vitals-strip {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  transition: opacity 0.2s;
+}
+
+.hmi-vital-chip {
+  min-height: var(--touch-min);
+  padding: 6px 14px;
+  border-radius: 13px;
+  background: rgba(10, 17, 32, 0.84);
+  border: 1px solid var(--hmi-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+}
+
+button.hmi-vital-chip,
+.hmi-vital-chip[role="button"],
+.hmi-vital-chip.is-clickable {
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+}
+button.hmi-vital-chip:hover,
+.hmi-vital-chip.is-clickable:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+button.hmi-vital-chip:active,
+.hmi-vital-chip.is-clickable:active {
+  transform: scale(0.97);
+}
+
+.hmi-vital-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.hmi-vital-val {
+  font-size: 16px;
+  font-weight: 900;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   7. PAGE 1 — VEHICLE & CONTROLS (CAR SHOWCASE + BIG TOUCH TILES)
+   ============================================================================ */
+
+.hmi-controls-wrap {
+  max-width: 1920px;
+  margin: 0 auto;
+}
+
+.hmi-controls-grid {
+  display: grid;
+  grid-template-columns: minmax(380px, 1.18fr) minmax(380px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.hmi-controls-showcase {
+  position: sticky;
+  top: 0;
+  height: calc(100vh - var(--hmi-topbar-h) - var(--hmi-dock-h) - var(--hmi-pad-y) * 2);
+  height: calc(100dvh - var(--hmi-topbar-h) - var(--hmi-dock-h) - var(--hmi-pad-y) * 2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+  /* Opaque cockpit backdrop inside position:sticky stacking context for screen-blended light passes */
+  background: var(--hmi-bg-cockpit);
+  background-color: var(--hmi-bg-deep);
+  border-radius: var(--hmi-radius);
+}
+
+.hmi-car-hero--controls {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  padding: 4px;
+  border-radius: var(--hmi-radius);
+  background: radial-gradient(ellipse 75% 65% at 50% 52%, rgba(28, 50, 92, 0.24) 0%, transparent 74%);
+}
+
+/* Door & Brake Status Bar under Controls car */
+.hmi-door-strip {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+
+body.hmi-mode .hmi-door-strip .door-chip {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 11px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.10);
+  border: 1px solid rgba(16, 185, 129, 0.30);
+  color: #6ee7b7;
+}
+
+body.hmi-mode .hmi-door-strip .door-chip.open {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: #f59e0b;
+  color: #fef3c7;
+  box-shadow: 0 0 16px var(--hmi-amber-glow);
+}
+
+body.hmi-mode .hmi-door-strip .door-chip.brake-on {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 18px var(--hmi-red-glow);
+}
+
+.hmi-controls-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.hmi-controls-deck > .hmi-card,
+.hmi-diag-wrap > .hmi-card,
+.hmi-eng-wrap > .hmi-card {
+  flex: 0 0 auto;
+  min-height: auto;
+}
+
+/* Active CONSULT Tests — Large 54px+ Fat-Finger Automotive Tiles */
+.hmi-action-grid,
+body.hmi-mode .action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+body.hmi-mode .act-btn {
+  min-height: var(--touch-lg);
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 0.12s var(--hmi-ease), background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+body.hmi-mode .act-btn span.sub {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+body.hmi-mode .act-btn:hover {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.60);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
+}
+
+body.hmi-mode .act-btn:active {
+  transform: scale(0.96);
+  background: rgba(56, 189, 248, 0.24);
+}
+
+body.hmi-mode .act-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Quick Interactive Touch Simulator Tiles inside Controls Page */
+.hmi-sim-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.hmi-tile {
+  min-height: var(--touch-min);
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(255, 255, 255, 0.055);
+  color: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s var(--hmi-ease), background 0.14s, border-color 0.14s, box-shadow 0.14s, color 0.14s;
+}
+
+.hmi-tile:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #ffffff;
+}
+.hmi-tile:active {
+  transform: scale(0.95);
+}
+
+.hmi-tile--lg {
+  min-height: var(--touch-lg);
+  font-size: 13.5px;
+  padding: 10px 16px;
+}
+
+.hmi-tile--sm {
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.hmi-tile--primary {
+  background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+  border-color: rgba(125, 211, 252, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.30);
+}
+
+.hmi-tile--danger {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.58);
+  color: #fecaca;
+}
+
+.hmi-tile.is-on,
+.hmi-tile.on {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--hmi-cyan-glow);
+}
+
+.hmi-tile.is-on-amber,
+.hmi-tile.on-amber {
+  background: rgba(245, 158, 11, 0.26);
+  border-color: #f59e0b;
+  color: #fef3c7;
+  box-shadow: 0 0 16px var(--hmi-amber-glow);
+}
+
+.hmi-tile.is-on-red,
+.hmi-tile.on-red {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--hmi-red-glow);
+}
+
+.hmi-tile.is-on-green,
+.hmi-tile.on-green {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #10b981;
+  color: #d1fae5;
+  box-shadow: 0 0 16px var(--hmi-emerald-glow);
+}
+
+/* ============================================================================
+   8. PAGE 2 — VITALS & DIAGNOSTICS (THERMAL / ELECTRICAL / 12-ECU SCANNER)
+   ============================================================================ */
+
+.hmi-diag-wrap {
+  max-width: 1720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hmi-vitals-deck {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+body.hmi-mode .hmi-vitals-deck .metric-tile {
+  background: var(--hmi-glass);
+  border: 1px solid var(--hmi-border);
+  border-top-color: rgba(203, 213, 225, 0.20);
+  border-radius: var(--hmi-radius);
+  padding: 16px 18px;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
+
+body.hmi-mode .hmi-vitals-deck .metric-tile .ml {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #94a3b8;
+}
+
+body.hmi-mode .hmi-vitals-deck .metric-tile .mv {
+  font-size: clamp(28px, 4.2vh, 36px);
+  font-weight: 900;
+  color: #ffffff;
+}
+
+body.hmi-mode .hmi-vitals-deck .metric-tile .ms {
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+body.hmi-mode .hmi-vitals-deck .bar-track {
+  height: 10px;
+}
+
+/* ESP32 Wi-Fi / Bluetooth Connection Launcher Card */
+.hmi-conn-card {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  overflow: visible;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(16, 26, 46, 0.90));
+  border-color: rgba(56, 189, 248, 0.30);
+}
+
+.hmi-conn-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hmi-conn-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: #7dd3fc;
+  letter-spacing: 0.7px;
+}
+
+.hmi-conn-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.hmi-conn-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 12-ECU Fault Scanner Touch Upgrades */
+.hmi-scanner-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+body.hmi-mode .btn-primary,
+body.hmi-mode .btn-danger,
+body.hmi-mode .btn-toggle {
+  min-height: var(--touch-min);
+  padding: 0 18px;
+  border-radius: 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+body.hmi-mode #btnScanDtcs,
+body.hmi-mode #btnClearAllDtcs {
+  min-height: var(--touch-lg);
+  padding: 0 22px;
+  font-size: 14px;
+}
+
+body.hmi-mode .alert-badge {
+  font-size: 12.5px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+body.hmi-mode .ecu-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+body.hmi-mode .ecu-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  gap: 5px;
+}
+body.hmi-mode .ecu-head { font-size: 11.5px; }
+body.hmi-mode .ecu-name { font-size: 13.5px; font-weight: 700; }
+body.hmi-mode .ecu-stat { font-size: 12px; }
+
+body.hmi-mode .dtc-item {
+  padding: 14px 16px;
+  border-radius: 13px;
+}
+body.hmi-mode .dtc-code { font-size: 18px; }
+body.hmi-mode .dtc-desc { font-size: 14px; }
+body.hmi-mode .dtc-item .btn-danger {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  font-size: 12.5px;
+}
+
+/* ============================================================================
+   9. PAGE 3 — ENGINEER / FULL CAN (TOUCH-ACCESSIBLE POWER USER TOOLS)
+   ============================================================================ */
+
+.hmi-eng-wrap {
+  max-width: 1800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hmi-eng-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  overflow: visible;
+}
+
+.hmi-eng-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+body.hmi-mode .mode-group {
+  padding: 4px;
+  border-radius: 14px;
+  gap: 4px;
+  background: rgba(4, 8, 18, 0.72);
+  border: 1px solid var(--hmi-border-hi);
+}
+
+body.hmi-mode .mode-btn {
+  min-height: var(--touch-min);
+  padding: 0 18px;
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.hmi-eng-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body.hmi-mode .hmi-eng-stats .pill {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+/* Touch-sized Raw CAN & CONSULT inputs */
+body.hmi-mode .raw-select,
+body.hmi-mode .raw-input,
+body.hmi-mode .can-search {
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+body.hmi-mode .can-search {
+  width: min(340px, 100%);
+}
+
+body.hmi-mode .raw-console label {
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--hmi-border);
+  font-size: 13px !important;
+}
+
+body.hmi-mode .raw-console input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #38bdf8;
+}
+
+body.hmi-mode #hmiPageEngineer .cam-pills {
+  flex-wrap: wrap;
+}
+
+body.hmi-mode .can-table-wrap {
+  max-height: 440px;
+  border-radius: 12px;
+}
+
+body.hmi-mode table.can-table {
+  font-size: 13px;
+}
+body.hmi-mode table.can-table td {
+  padding: 9px 12px;
+}
+
+/* ============================================================================
+   10. BOTTOM AUTOMOTIVE TOUCH NAVIGATION DOCK
+   ============================================================================ */
+
+.hmi-dock {
+  height: var(--hmi-dock-h);
+  flex: 0 0 var(--hmi-dock-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 14px 5px;
+  background: linear-gradient(180deg, rgba(9, 15, 30, 0.92) 0%, rgba(4, 8, 18, 0.98) 100%);
+  border-top: 1px solid rgba(165, 180, 252, 0.22);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.56);
+  position: relative;
+  z-index: 80;
+}
+
+.hmi-dock-tabs {
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.hmi-tab {
+  min-height: 50px;
+  height: calc(var(--hmi-dock-h) - 18px);
+  padding: 4px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.035);
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.12s var(--hmi-ease), background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s;
+}
+
+.hmi-tab:hover {
+  background: rgba(255, 255, 255, 0.075);
+  color: #e2e8f0;
+}
+
+.hmi-tab:active {
+  transform: scale(0.96);
+}
+
+.hmi-tab.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(99, 102, 241, 0.30));
+  border-color: rgba(56, 189, 248, 0.62);
+  color: #ffffff;
+  box-shadow:
+    0 0 22px rgba(56, 189, 248, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.hmi-tab.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 3px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, #38bdf8, #a5b4fc);
+  box-shadow: 0 0 12px #38bdf8;
+}
+
+.hmi-tab-ico {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.hmi-tab-lbl {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  white-space: nowrap;
+}
+
+/* Swipe indicator dots */
+.hmi-dock-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 8px;
+}
+
+.hmi-dot {
+  width: 8px;
+  height: 5px;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.28);
+  cursor: pointer;
+  transition: width 0.22s var(--hmi-ease), background 0.2s, box-shadow 0.2s;
+}
+
+.hmi-dot.active {
+  width: 28px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.72);
+}
+
+/* ============================================================================
+   11. SLIDE-UP / DOCKED TOUCH SIMULATOR SHEET (NEVER COVERS THE HERO CAR!)
+   ============================================================================ */
+
+.hmi-sim-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--hmi-dock-h) + 8px);
+  z-index: 140;
+  max-width: 1440px;
+  margin: 0 auto;
+  max-height: min(44vh, 340px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(13, 21, 39, 0.96) 0%, rgba(6, 10, 21, 0.98) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.44);
+  border-top-color: rgba(125, 211, 252, 0.60);
+  border-radius: 20px;
+  box-shadow:
+    0 -12px 42px rgba(0, 0, 0, 0.76),
+    0 0 28px rgba(56, 189, 248, 0.16);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+  transform: translate3d(0, calc(100% + var(--hmi-dock-h) + 32px), 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s var(--hmi-ease), opacity 0.22s ease;
+}
+
+.hmi-sim-sheet.open {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Gently lift car hero visibility when Touch Simulator Sheet is open */
+body.hmi-sim-open .hmi-vitals-strip {
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.hmi-sim-handle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(255, 255, 255, 0.025);
+  cursor: grab;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.hmi-sim-grip {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.42);
+}
+
+.hmi-sim-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #fde68a;
+}
+
+.hmi-sim-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Override legacy floating .sim-bar styles when mounted inside .hmi-sim-sheet */
+body.hmi-mode .hmi-sim-sheet .hmi-sim-body,
+body.hmi-mode .hmi-sim-sheet #simBar {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 10px;
+  max-width: none;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 12px 14px 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.hmi-sim-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hmi-sim-group-lbl {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  min-width: 72px;
+}
+
+/* Big >= 48px Touch Simulator Buttons */
+body.hmi-mode .sim-btn {
+  min-height: var(--touch-min);
+  min-width: 66px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s var(--hmi-ease), background 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+body.hmi-mode .sim-btn:active {
+  transform: scale(0.95);
+}
+
+body.hmi-mode .sim-btn.on {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--hmi-cyan-glow);
+}
+
+body.hmi-mode .sim-btn.on-amber {
+  background: rgba(245, 158, 11, 0.28);
+  border-color: #f59e0b;
+  color: #fef3c7;
+  box-shadow: 0 0 16px var(--hmi-amber-glow);
+}
+
+body.hmi-mode .sim-btn.on-red {
+  background: rgba(239, 68, 68, 0.30);
+  border-color: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--hmi-red-glow);
+}
+
+/* Oversized Automotive Touch Steering Slider */
+body.hmi-mode .sim-steer-wrap {
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: 12px;
+  background: rgba(4, 9, 20, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
+  max-width: 360px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+body.hmi-mode .sim-steer-range {
+  flex: 1;
+  width: auto;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+body.hmi-mode .sim-steer-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.45), rgba(148, 163, 184, 0.28) 50%, rgba(56, 189, 248, 0.45));
+}
+
+body.hmi-mode .sim-steer-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.72);
+}
+
+body.hmi-mode .sim-steer-range::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.30);
+}
+
+body.hmi-mode .sim-steer-range::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.72);
+}
+
+/* ============================================================================
+   12. TOUCH-FRIENDLY CONNECTION & ESP32 MODALS
+   ============================================================================ */
+
+body.hmi-mode .bt-modal {
+  max-width: 600px;
+  padding: 20px;
+  border-radius: 20px;
+}
+
+body.hmi-mode .bt-dev-item {
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+/* ============================================================================
+   13. RESPONSIVE ANDROID HEAD-UNIT BREAKPOINTS
+   ============================================================================ */
+
+/* A. ULTRA-WIDE HEAD UNIT: 1920x720 (and 1600–2560 wide, low-height car displays) */
+@media (min-width: 1500px) and (max-height: 780px) {
+  :root {
+    --hmi-topbar-h: 52px;
+    --hmi-dock-h: 64px;
+    --hmi-gap: 9px;
+    --hmi-pad: 10px;
+    --hmi-pad-y: 10px;
+  }
+
+  .hmi-cockpit-grid {
+    grid-template-columns: minmax(245px, 0.80fr) minmax(640px, 2.58fr) minmax(245px, 0.80fr);
+  }
+
+  .hmi-speed-val,
+  body.hmi-mode .hmi-speed-card .hu-speed-val {
+    font-size: clamp(54px, 11vh, 84px);
+  }
+
+  body.hmi-mode .hmi-steer-slot .steer-wheel-box {
+    width: clamp(96px, 20vh, 134px);
+    height: clamp(96px, 20vh, 134px);
+  }
+  body.hmi-mode .hmi-steer-slot .steer-img {
+    width: clamp(92px, 19.2vh, 130px);
+    height: clamp(92px, 19.2vh, 130px);
+  }
+}
+
+/* B. STANDARD 16:9 ANDROID HEAD UNIT: 1280x720 (9" / 10.1" displays) */
+@media (min-width: 1120px) and (max-width: 1499px) {
+  :root {
+    --hmi-topbar-h: 54px;
+    --hmi-dock-h: 66px;
+    --hmi-gap: 9px;
+    --hmi-pad: 10px;
+    --hmi-pad-y: 10px;
+  }
+
+  .hmi-cockpit-grid {
+    grid-template-columns: minmax(215px, 0.88fr) minmax(460px, 2.26fr) minmax(215px, 0.88fr);
+  }
+}
+
+/* C. COMPACT DOUBLE-DIN HEAD UNIT: 1024x600 (7" / 8" Android head units) */
+@media (max-width: 1119px), (max-height: 640px) {
+  :root {
+    --hmi-topbar-h: 52px;
+    --hmi-dock-h: 64px;
+    --hmi-gap: 6px;
+    --hmi-pad: 6px 8px;
+    --hmi-pad-y: 6px;
+    --hmi-radius: 13px;
+  }
+
+  .hmi-topbar {
+    padding: 2px 10px;
+  }
+  .hmi-topbar .brand-sub,
+  .hmi-topbar .trim-badge {
+    display: none;
+  }
+  .hmi-topbar .brand-title {
+    font-size: 13.5px;
+  }
+  .hmi-top-pill,
+  .hmi-top-btn {
+    min-height: var(--touch-min);
+    padding: 0 11px;
+    font-size: 11.5px;
+  }
+
+  .hmi-cockpit-grid {
+    grid-template-columns: minmax(186px, 0.86fr) minmax(400px, 2.18fr) minmax(186px, 0.86fr);
+  }
+
+  .hmi-card {
+    padding: 9px 11px;
+  }
+
+  .hmi-speed-val,
+  body.hmi-mode .hmi-speed-card .hu-speed-val {
+    font-size: clamp(42px, 9.2vh, 64px);
+  }
+
+  .hmi-rpm-val,
+  body.hmi-mode .hmi-rpm-card .hu-rpm-val {
+    font-size: clamp(30px, 6.8vh, 46px);
+  }
+
+  .hmi-gear-big,
+  body.hmi-mode .hmi-gear-card .hu-gear-big {
+    font-size: clamp(28px, 5.8vh, 40px);
+    min-width: 44px;
+    padding: 2px 8px;
+  }
+
+  body.hmi-mode .hmi-steer-slot .steer-wheel-box {
+    width: clamp(78px, 16.5vh, 108px);
+    height: clamp(78px, 16.5vh, 108px);
+  }
+  body.hmi-mode .hmi-steer-slot .steer-img {
+    width: clamp(74px, 15.8vh, 104px);
+    height: clamp(74px, 15.8vh, 104px);
+  }
+
+  body.hmi-mode .hmi-lamp-grid .hu-lamp {
+    min-height: 26px;
+    font-size: 10px;
+  }
+
+  .hmi-vital-chip {
+    min-height: var(--touch-min);
+    padding: 4px 10px;
+  }
+  .hmi-vital-lbl { font-size: 10px; }
+  .hmi-vital-val { font-size: 14px; }
+
+  body.hmi-mode .cam-pill {
+    min-height: var(--touch-min);
+    min-width: 60px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .hmi-dock {
+    gap: 3px;
+    padding: 3px 10px 4px;
+  }
+  .hmi-tab {
+    min-height: var(--touch-min);
+    height: 48px;
+    gap: 6px;
+  }
+  .hmi-tab-lbl {
+    font-size: 11.5px;
+    letter-spacing: 0.6px;
+  }
+
+  /* Controls & Diagnostics responsive grids on 1024x600 */
+  .hmi-controls-grid {
+    grid-template-columns: 1.05fr 1fr;
+  }
+  .hmi-door-strip {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  body.hmi-mode .hmi-door-strip .door-chip {
+    min-height: 36px;
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .hmi-sim-quick-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .hmi-vitals-deck {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  body.hmi-mode .ecu-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* D. LARGE DESKTOP / TABLET: 1440x900+ */
+@media (min-width: 1360px) and (min-height: 781px) {
+  :root {
+    --hmi-topbar-h: 60px;
+    --hmi-dock-h: 72px;
+    --hmi-gap: 12px;
+    --hmi-pad: 14px;
+    --hmi-pad-y: 14px;
+  }
+
+  .hmi-cockpit-grid {
+    grid-template-columns: minmax(255px, 0.90fr) minmax(560px, 2.38fr) minmax(255px, 0.90fr);
+  }
+
+  .hmi-tab {
+    min-height: 54px;
+  }
+}
+
+/* E. NARROW / PORTRAIT FALLBACK (< 860px wide) */
+@media (max-width: 859px) {
+  #hmiPageCockpit {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hmi-cockpit-wrap {
+    height: auto;
+    min-height: 100%;
+  }
+  .hmi-cockpit-grid {
+    grid-template-columns: 1fr;
+  }
+  .hmi-car-hero {
+    order: -1;
+    min-height: 290px;
+  }
+  .hmi-vitals-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hmi-controls-grid {
+    grid-template-columns: 1fr;
+  }
+  .hmi-controls-showcase {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+  .hmi-car-hero--controls {
+    min-height: 280px;
+  }
+  body.hmi-mode .ecu-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hmi-tab-lbl {
+    font-size: 10.5px;
+  }
+  .hmi-tab-ico {
+    display: none;
+  }
+}

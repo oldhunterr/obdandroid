@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2012 Infiniti M37 — Live CAN Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d17'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='13' fill='none' stroke='%23e2e8f0' stroke-width='3'/%3E%3Cpath d='M19 42 L32 22 L45 42' fill='none' stroke='%2338bdf8' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #06090f;
@@ -386,7 +387,7 @@
     align-items: center;
     gap: 8px;
     min-height: 315px;
-    background: radial-gradient(ellipse at center, rgba(30, 41, 66, 0.45) 0%, rgba(7, 11, 20, 0.1) 70%);
+    background: radial-gradient(ellipse 72% 65% at 50% 55%, rgba(30, 52, 90, 0.32) 0%, rgba(12, 18, 32, 0.0) 74%);
     border-radius: 12px;
     padding: 8px 6px;
   }
@@ -421,6 +422,12 @@
     border-radius: 12px;
     overflow: hidden;
     position: relative;
+    z-index: auto;
+    isolation: auto;
+    background: radial-gradient(ellipse 68% 58% at 50% 56%, rgba(56, 189, 248, 0.09) 0%, rgba(15, 23, 42, 0.03) 56%, transparent 100%);
+    border: none;
+  }
+  .m37-3d-viewport.mode-3d {
     background: radial-gradient(ellipse at 50% 60%, #111c33 0%, #050811 72%);
     border: 1px solid rgba(56, 189, 248, 0.16);
   }
@@ -453,7 +460,7 @@
     position: absolute;
     top: 8px;
     right: 10px;
-    z-index: 3;
+    z-index: 10;
     font-family: var(--mono);
     font-size: 9.5px;
     color: rgba(203, 213, 225, 0.72);
@@ -1109,6 +1116,7 @@
   .drive-turn.on {
     color: #10b981;
     text-shadow: 0 0 14px rgba(16, 185, 129, 0.9);
+    animation: blink 0.55s steps(2, start) infinite;
   }
   .drive-3d-host {
     position: relative;
@@ -1116,10 +1124,11 @@
     min-height: 0;
     border-radius: 14px;
     overflow: hidden;
+    background: radial-gradient(ellipse 68% 54% at 50% 60%, rgba(56, 189, 248, 0.08) 0%, transparent 74%);
   }
   .corner-stat {
     position: absolute;
-    z-index: 6;
+    z-index: 10;
     background: rgba(6, 10, 20, 0.72);
     border: 1px solid rgba(148, 163, 184, 0.2);
     backdrop-filter: blur(6px);
@@ -1135,6 +1144,7 @@
   .corner-stat.rl { bottom: 8px; left: 8px; }
   .corner-stat.rr { bottom: 8px; right: 8px; text-align: right; }
 
+  #driveCamTarget .cam-pills { margin-top: 0; }
   .drive-bottom-strip {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -1267,6 +1277,7 @@
     min-height: 0;
     border-radius: 11px;
     overflow: hidden;
+    background: radial-gradient(ellipse 68% 54% at 50% 60%, rgba(56, 189, 248, 0.08) 0%, transparent 74%);
   }
   .hu-stage-footer {
     display: flex;
@@ -1276,14 +1287,32 @@
     flex-wrap: nowrap;
     overflow: hidden;
   }
+  #huDoorText {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9.5px !important;
+  }
+  .hu-cam-slot {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 78%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hu-cam-slot::-webkit-scrollbar { display: none; }
   .hu-cam-slot .cam-pills {
     margin-top: 0;
-    gap: 4px;
+    gap: 3px;
     flex-wrap: nowrap;
   }
   .hu-cam-slot .cam-pill {
-    padding: 3px 7px;
-    font-size: 10px;
+    padding: 2px 6px;
+    font-size: 9.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .hu-steer-panel {
@@ -1367,13 +1396,84 @@
     .drive-3d-host { min-height: 280px; }
     .drive-bottom-strip { grid-template-columns: repeat(2, 1fr); }
   }
+  /* Interactive Test / Simulator Floating Bar (docked cleanly under header so car & camera pills stay 100% visible!) */
+  .sim-bar {
+    position: fixed;
+    left: 50%;
+    top: 56px;
+    transform: translateX(-50%);
+    z-index: 160;
+    background: rgba(9, 14, 27, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 6px 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    max-width: 97vw;
+  }
+  body.view-headunit .sim-bar { top: 44px; }
+  .sim-bar.open { display: flex; }
+  .sim-sep { width: 1px; height: 20px; background: rgba(148,163,184,0.22); margin: 0 2px; }
+  .sim-steer-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(148,163,184,0.22);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #7dd3fc;
+  }
+  .sim-steer-range {
+    width: 82px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .sim-btn {
+    border: 1px solid rgba(148,163,184,0.25);
+    background: rgba(255,255,255,0.05);
+    color: #cbd5e1;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .sim-btn:hover { border-color: var(--cyan); color: #fff; }
+  .sim-btn.on { background: rgba(56,189,248,0.22); border-color: #38bdf8; color: #7dd3fc; box-shadow: 0 0 10px rgba(56,189,248,0.35); }
+  .sim-btn.on-amber { background: rgba(245,158,11,0.24); border-color: #f59e0b; color: #fde68a; }
+  .sim-btn.on-red { background: rgba(239,68,68,0.26); border-color: #ef4444; color: #fecaca; }
+</style>
+<link rel="stylesheet" href="/assets/headunit_theme.css">
+<style id="hmiScreenBlendFix">
+  /* Ensure screen-blended transparent light passes blend directly onto an opaque cockpit backdrop (zero black box!) */
+  body.hmi-mode .hmi-page {
+    background: var(--hmi-bg-cockpit, radial-gradient(ellipse 64% 58% at 50% 48%, rgba(28, 52, 98, 0.42) 0%, rgba(10, 17, 33, 0.74) 48%, #04070e 100%));
+    background-color: var(--hmi-bg-deep, #04070e);
+  }
+  body.hmi-mode .hmi-car-hero,
+  body.hmi-mode .hmi-car-stage,
+  body.hmi-mode .hmi-car-stage #m37Viewport3D,
+  body.hmi-mode .hmi-car-stage .m37-3d-viewport {
+    z-index: auto !important;
+    isolation: auto !important;
+  }
 </style>
 </head>
-<body>
+<body class="hmi-mode" data-hmi-page="0">
 
-<header>
-  <div class="brand">
-    <!-- Infiniti Mount Fuji / Horizon Chrome Emblem -->
+<!-- 1. SLIM AUTOMOTIVE TOUCH TOPBAR -->
+<header class="hmi-topbar" id="hmiTopbar">
+  <div class="hmi-brand">
     <div class="infiniti-emblem" title="2012 Infiniti M37 (Y51)">
       <svg viewBox="0 0 64 36" width="36" height="22">
         <defs>
@@ -1387,660 +1487,731 @@
         <path d="M18,28 L32,8 L46,28" fill="none" stroke="url(#chrome)" stroke-width="2.6" stroke-linejoin="round"/>
       </svg>
     </div>
-    <div>
+    <div class="hmi-brand-copy">
       <div class="brand-title">
         <span>2012 INFINITI M37</span>
-        <span class="trim-badge">Y51 · VQ37VHR · OBSIDIAN BLACK</span>
+        <span class="trim-badge">Y51 &middot; VQ37VHR &middot; OBSIDIAN BLACK</span>
       </div>
-      <div class="brand-sub" id="subLine">KONNWEI BLE · ISO 15765-4 (CAN 11/500) · ELM327 v1.5</div>
+      <div class="brand-sub" id="subLine">KONNWEI BLE &middot; ISO 15765-4 (CAN 11/500) &middot; ELM327 v1.5</div>
     </div>
   </div>
-  <div class="status-pills">
-    <div class="view-group" title="Switch dashboard layout view">
-      <button class="view-btn active" data-view="detail" onclick="setDashboardView('detail')">DETAIL</button>
-      <button class="view-btn" data-view="drive" onclick="setDashboardView('drive')">DRIVE</button>
-      <button class="view-btn" data-view="headunit" onclick="setDashboardView('headunit')">HEADUNIT</button>
-    </div>
-    <div class="mode-group eng-only" title="Switch live CAN polling speed profile">
-      <button class="mode-btn active" data-mode="turbo">TURBO</button>
-      <button class="mode-btn" data-mode="balanced">BALANCED</button>
-      <button class="mode-btn" data-mode="all">ALL 41</button>
-    </div>
-    <div class="pill" id="btConnPill" style="cursor:pointer" title="Tap to configure Bluetooth adapter (Android Head Unit)" onclick="openBtModal()"><span class="dot" id="connDot"></span><strong id="connText">Connecting...</strong></div>
-    <div class="pill eng-only">RPM: <strong id="rpmHzVal" style="color:#10b981">0.0</strong> Hz</div>
-    <div class="pill eng-only">Doors/Lts: <strong id="bodyHzVal" style="color:#38bdf8">0.0</strong> Hz</div>
-    <div class="pill eng-only">Rate: <strong id="frameFps">0.0</strong>/s</div>
-    <div class="pill" id="dtcHeaderPill" style="cursor:pointer" title="Jump to System Errors & DTC Scanner" onclick="jumpToDiagnostics()">DTCs: <strong id="dtcHeaderVal">--</strong></div>
-    <div class="pill eng-only">IDs: <strong id="idCount">0</strong></div>
+  <div class="hmi-topbar-actions">
+    <button type="button" class="hmi-top-pill" id="btConnPill" title="Configure ESP32 Wi-Fi Hub or Bluetooth OBD-II Adapter" onclick="openBtModal()">
+      <span class="dot" id="connDot"></span>
+      <strong id="connText">Connecting...</strong>
+    </button>
+    <button type="button" class="hmi-top-pill" id="dtcHeaderPill" title="Jump to Vitals &amp; 12-ECU Fault Scanner" onclick="jumpToDiagnostics()">
+      <span>DTCs</span>
+      <strong id="dtcHeaderVal">--</strong>
+    </button>
+    <button type="button" class="hmi-top-btn hmi-top-btn--sim" id="btnSimToggle" onclick="toggleSimMode()" title="Open Interactive Touch Simulator">
+      TEST SIM
+    </button>
   </div>
 </header>
 
-<!-- =======================================================================
-     VIEW 2: DRIVE COCKPIT (Clean Everyday Driving View — 100vh Zero Scroll)
-     ======================================================================= -->
-<section id="driveView" class="drive-shell">
-  <div class="drive-main">
-    <!-- Left: Speedometer + Gear + Odo -->
-    <div class="drive-col">
-      <div class="drive-card drive-gauge-card">
-        <svg class="drive-gauge-svg" viewBox="0 0 260 220" id="drvSpeedGauge">
-          <path id="drvSpeedBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
-          <path id="drvSpeedValArc" fill="none" stroke="url(#speedGrad)" stroke-width="14" stroke-linecap="round"/>
-          <g id="drvSpeedTicks"></g>
-          <g id="drvSpeedNeedle" transform="rotate(-135 130 130)">
-            <line x1="130" y1="130" x2="130" y2="38" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#818cf8" stroke-width="3"/>
-          </g>
-          <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="44" font-weight="900" id="drvSpeedDigital">0</text>
-          <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">KM/H</text>
-        </svg>
-        <div class="gauge-subrow" style="max-width:240px">
-          <span>MPH: <strong id="drvSpeedMph">0.0</strong></span>
-          <span>Cruise: <strong id="drvCruise">OFF</strong></span>
-        </div>
-      </div>
+<!-- 2. SWIPEABLE 4-PAGE HEAD-UNIT CAROUSEL SHELL -->
+<div class="hmi-shell" id="hmiShell">
+  <div class="hmi-track" id="hmiTrack" data-active-page="0">
 
-      <div class="drive-card drive-gear-bar">
-        <div>
-          <div style="font-size:10px;font-family:var(--mono);color:var(--muted);letter-spacing:0.8px">7-SPEED AT</div>
-          <div style="font-family:var(--mono);font-size:12px;color:#cbd5e1;margin-top:2px">ODO <strong id="drvOdo">---,---</strong> km</div>
-        </div>
-        <div class="drive-gear-big" id="drvGear">--</div>
-      </div>
-    </div>
+    <!-- ===================================================================
+         PAGE 0: COCKPIT (HUGE CENTERED TRANSPARENT M37 + DRIVING TELEMETRY)
+         =================================================================== -->
+    <section class="hmi-page" id="hmiPageCockpit" data-page="0" data-page-name="cockpit" aria-hidden="false">
+      <div class="hmi-cockpit-wrap">
+        <div class="hmi-cockpit-grid">
+          <!-- Left Telemetry Column: Speed + Gear + Telltales -->
+          <div class="hmi-col hmi-col--left">
+            <div class="hmi-card hmi-speed-card">
+              <div class="hmi-card-head" style="margin-bottom:4px">
+                <span class="hmi-card-kicker">VEHICLE SPEED</span>
+                <span class="hmi-speed-unit">KM/H</span>
+              </div>
+              <div>
+                <div class="hmi-speed-readout">
+                  <div class="hmi-speed-val hu-speed-val" id="huSpeed">0</div>
+                </div>
+                <div class="hmi-speed-meta">
+                  <span><strong id="huMph">0.0</strong> MPH</span>
+                  <span>CRUISE <strong id="huCruise">OFF</strong></span>
+                </div>
+                <div class="hmi-bar-track hu-bar-track">
+                  <div class="hmi-bar-fill hu-bar-fill" id="huSpeedBar" style="width:0%;background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc)"></div>
+                </div>
+              </div>
+            </div>
 
-    <!-- Center: Hero 3D Obsidian Black Infiniti M37 Stage -->
-    <div class="drive-col">
-      <div class="drive-card drive-stage-card">
-        <div class="drive-stage-top">
-          <div class="drive-turn" id="drvTurnL">&#9664;</div>
-          <div style="font-family:var(--mono);font-size:11px;font-weight:700;color:#cbd5e1;letter-spacing:0.9px">2012 INFINITI M37 · LIVE VEHICLE</div>
-          <div class="drive-turn" id="drvTurnR">&#9654;</div>
-        </div>
-        <div class="drive-3d-host" id="drive3dSlot">
-          <div class="corner-stat fl"><div class="cl">FL</div><div class="cv" id="drvWFL">0.0 km/h</div></div>
-          <div class="corner-stat fr"><div class="cl">FR</div><div class="cv" id="drvWFR">0.0 km/h</div></div>
-          <div class="corner-stat rl"><div class="cl">RL</div><div class="cv" id="drvWRL">0.0 km/h</div></div>
-          <div class="corner-stat rr"><div class="cl">RR</div><div class="cv" id="drvWRR">0.0 km/h</div></div>
-        </div>
-        <div id="driveCamSlot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-          <div class="hu-lamp-strip">
-            <span class="hu-lamp" id="drvDoorWarn">DOORS OK</span>
-            <span class="hu-lamp" id="drvLampBrake">BRAKE</span>
-            <span class="hu-lamp" id="drvLampLow">XENON</span>
-            <span class="hu-lamp" id="drvLampHigh">HIGH</span>
-            <span class="hu-lamp" id="drvLampPark">PKB</span>
+            <div class="hmi-card hmi-gear-card">
+              <div class="hmi-gear-meta">
+                <div class="hmi-gear-label">7-SPEED AT &middot; Y51</div>
+                <div class="hmi-odo-text" id="huOdo">---,--- km</div>
+              </div>
+              <div class="hmi-gear-big hu-gear-big" id="huGear">--</div>
+            </div>
+
+            <div class="hmi-card hmi-lamps-card">
+              <div class="hmi-lamp-grid">
+                <span class="hu-lamp" id="huLampBrake">BRAKE</span>
+                <span class="hu-lamp" id="huLampLow">LOW</span>
+                <span class="hu-lamp" id="huLampHigh">HIGH</span>
+                <span class="hu-lamp" id="huLampPark">PKB</span>
+                <span class="hu-lamp" id="huLampAc">A/C</span>
+                <span class="hu-lamp" id="huLampDoor">DOORS</span>
+              </div>
+            </div>
           </div>
-          <div id="driveCamTarget"></div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Right: VQ37VHR Tachometer + Infiniti Steering Wheel -->
-    <div class="drive-col">
-      <div class="drive-card drive-gauge-card">
-        <svg class="drive-gauge-svg" viewBox="0 0 260 220" id="drvRpmGauge">
-          <path id="drvRpmBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
-          <path id="drvRpmRedArc" fill="none" stroke="rgba(239,68,68,0.42)" stroke-width="14" stroke-linecap="round"/>
-          <path id="drvRpmValArc" fill="none" stroke="url(#rpmGrad)" stroke-width="14" stroke-linecap="round"/>
-          <g id="drvRpmTicks"></g>
-          <g id="drvRpmNeedle" transform="rotate(-135 130 130)">
-            <line x1="130" y1="130" x2="130" y2="38" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#f43f5e" stroke-width="3"/>
-          </g>
-          <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="38" font-weight="900" id="drvRpmDigital">0</text>
-          <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">RPM · VQ37</text>
-        </svg>
-        <div class="gauge-subrow" style="max-width:240px">
-          <span>Throttle: <strong id="drvThrottle">0%</strong></span>
-          <span>G-Force: <strong id="drvAccelG">0.00g</strong></span>
-        </div>
-      </div>
+          <!-- Center Hero Stage: Unobstructed Transparent 60 FPS Infiniti M37 -->
+          <div class="hmi-car-hero">
+            <div class="hmi-hero-top">
+              <div class="drive-turn" id="huTurnL" title="Left Turn Signal">&#9664;</div>
+              <div class="hmi-status-banner" id="huDoorText">ALL DOORS CLOSED</div>
+              <div class="drive-turn" id="huTurnR" title="Right Turn Signal">&#9654;</div>
+            </div>
 
-      <div class="drive-card drive-steer-mini">
-        <div class="drive-steer-slot" id="driveSteerSlot"></div>
-        <div style="text-align:right;font-family:var(--mono)">
-          <div style="font-size:10px;color:var(--muted);letter-spacing:0.7px">STEERING ANGLE</div>
-          <div style="font-size:24px;font-weight:800;color:var(--cyan)" id="drvSteerDeg">0.0&deg;</div>
-          <div style="font-size:11px;color:var(--muted)">Brake Prs: <strong style="color:#f8fafc" id="drvBrakePrs">0</strong></div>
-        </div>
-      </div>
-    </div>
-  </div>
+            <div class="hmi-car-stage" id="hmiCockpitCarSlot">
+              <div class="m37-3d-viewport" id="m37Viewport3D">
+                <div style="display:grid;place-items:center;height:100%;font-family:var(--mono);font-size:13px;color:#64748b">Loading HD 2012 Infiniti M37 (Y51)...</div>
+              </div>
+            </div>
 
-  <!-- Bottom Clean Vitals Strip -->
-  <div class="drive-bottom-strip">
-    <div class="drive-stat-pill"><span class="dl">Battery</span><span class="dv" id="drvVolt" style="color:#10b981">--.-V</span></div>
-    <div class="drive-stat-pill"><span class="dl">Coolant</span><span class="dv" id="drvCoolant">--&deg;C</span></div>
-    <div class="drive-stat-pill"><span class="dl">Outside</span><span class="dv" id="drvAmbient">--&deg;C</span></div>
-    <div class="drive-stat-pill"><span class="dl">Climate</span><span class="dv" id="drvHvac">OFF</span></div>
-    <div class="drive-stat-pill"><span class="dl">Engine</span><span class="dv" id="drvEngState">STANDBY</span></div>
-    <div class="drive-stat-pill" style="cursor:pointer" onclick="jumpToDiagnostics()"><span class="dl">System</span><span class="dv" id="drvDtcPill" style="color:#10b981">OK</span></div>
-  </div>
-</section>
-
-<!-- =======================================================================
-     VIEW 3: ULTRA-WIDE HEADUNIT COCKPIT (Wide, Low-Height Car Displays)
-     ======================================================================= -->
-<section id="headunitView" class="hu-shell">
-  <!-- Col 1: Giant Digital Speed + Gear + Status Lamps -->
-  <div class="hu-panel">
-    <div style="display:flex;align-items:center;justify-content:space-between">
-      <div class="drive-turn" id="huTurnL">&#9664;</div>
-      <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.9px">SPEED</span>
-      <div class="drive-turn" id="huTurnR">&#9654;</div>
-    </div>
-
-    <div>
-      <div class="hu-speed-val" id="huSpeed">0</div>
-      <div class="hu-unit-row">
-        <span style="font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:1.2px">KM/H</span>
-        <span style="font-size:11px;color:var(--muted)"><strong style="color:#cbd5e1" id="huMph">0.0</strong> mph</span>
-      </div>
-      <div class="hu-bar-track"><div class="hu-bar-fill" id="huSpeedBar" style="width:0%;background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc)"></div></div>
-    </div>
-
-    <div class="hu-gear-row">
-      <div>
-        <div style="font-family:var(--mono);font-size:9px;color:var(--muted)">GEAR · 7AT</div>
-        <div style="font-family:var(--mono);font-size:10px;color:#94a3b8;margin-top:2px" id="huOdo">---,--- km</div>
-      </div>
-      <div class="hu-gear-big" id="huGear">--</div>
-    </div>
-
-    <div class="hu-lamp-strip">
-      <span class="hu-lamp" id="huLampBrake">BRAKE</span>
-      <span class="hu-lamp" id="huLampLow">LOW</span>
-      <span class="hu-lamp" id="huLampHigh">HIGH</span>
-      <span class="hu-lamp" id="huLampPark">PKB</span>
-      <span class="hu-lamp" id="huLampAc">A/C</span>
-      <span class="hu-lamp" id="huLampDoor">DOORS</span>
-    </div>
-  </div>
-
-  <!-- Col 2: Widescreen 3D Obsidian Black Infiniti M37 Live Stage -->
-  <div class="hu-panel hu-3d-panel">
-    <div class="hu-3d-host" id="hu3dSlot">
-      <div class="corner-stat fl"><div class="cl">FL</div><div class="cv" id="huWFL">0.0</div></div>
-      <div class="corner-stat fr"><div class="cl">FR</div><div class="cv" id="huWFR">0.0</div></div>
-      <div class="corner-stat rl"><div class="cl">RL</div><div class="cv" id="huWRL">0.0</div></div>
-      <div class="corner-stat rr"><div class="cl">RR</div><div class="cv" id="huWRR">0.0</div></div>
-    </div>
-    <div class="hu-stage-footer">
-      <span style="font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap" id="huDoorText">ALL DOORS CLOSED</span>
-      <div class="hu-cam-slot" id="huCamSlot"></div>
-    </div>
-  </div>
-
-  <!-- Col 3: Real Rotating Infiniti M37 Steering Wheel + Pedals -->
-  <div class="hu-panel hu-steer-panel">
-    <div style="width:100%;display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted)">
-      <span>STEERING</span>
-      <span id="huAccelG" style="color:#cbd5e1">0.00g</span>
-    </div>
-    <div class="hu-steer-slot" id="huSteerSlot"></div>
-    <div class="hu-steer-deg" id="huSteerDeg">0.0&deg;</div>
-    <div class="hu-pedals">
-      <div class="hu-pedal-row">
-        <span style="width:28px">THR</span>
-        <div class="hu-bar-track"><div class="hu-bar-fill" id="huThrBar" style="width:0%;background:linear-gradient(90deg,#10b981,#38bdf8)"></div></div>
-        <span style="width:30px;text-align:right;color:#e2e8f0" id="huThrTxt">0%</span>
-      </div>
-      <div class="hu-pedal-row">
-        <span style="width:28px">BRK</span>
-        <div class="hu-bar-track"><div class="hu-bar-fill" id="huBrkBar" style="width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
-        <span style="width:30px;text-align:right;color:#e2e8f0" id="huBrkTxt">0</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Col 4: VQ37VHR RPM Tach Bar + 2x2 Vitals Tiles -->
-  <div class="hu-panel">
-    <div>
-      <div style="display:flex;align-items:baseline;justify-content:space-between">
-        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.8px">VQ37VHR RPM</span>
-        <span style="font-family:var(--mono);font-size:10px;color:#f87171">REDLINE 7500</span>
-      </div>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:2px">
-        <div class="hu-rpm-val" id="huRpm">0</div>
-        <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">CRUISE: <strong style="color:#e2e8f0" id="huCruise">OFF</strong></span>
-      </div>
-      <div class="hu-rpm-segments" id="huRpmSegs"></div>
-      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--dim)">
-        <span>0</span><span>2k</span><span>4k</span><span>6k</span><span style="color:#f87171">7.5</span><span style="color:#ef4444">9k</span>
-      </div>
-    </div>
-
-    <div class="hu-vitals-grid">
-      <div class="hu-tile"><div class="hl">BATTERY</div><div class="hv" id="huVolt" style="color:#10b981">--.-V</div></div>
-      <div class="hu-tile"><div class="hl">COOLANT</div><div class="hv" id="huCoolant">--&deg;C</div></div>
-      <div class="hu-tile"><div class="hl">OUTSIDE</div><div class="hv" id="huAmbient">--&deg;C</div></div>
-      <div class="hu-tile" style="cursor:pointer" onclick="jumpToDiagnostics()"><div class="hl">HVAC / DTC</div><div class="hv" id="huHvacDtc">OFF</div></div>
-    </div>
-  </div>
-</section>
-
-<main id="detailMain">
-  <!-- ROW 1: INSTRUMENT CLUSTER (M37 260 KM/H + 7-SPD AT + 7500 RPM VQ37VHR REDLINE) -->
-  <section class="cluster-grid">
-    <!-- SPEEDOMETER -->
-    <div class="card gauge-card">
-      <div class="card-title" style="width:100%">
-        <span>Vehicle Speed</span>
-        <span class="tag">0x354 / 0x355</span>
-      </div>
-      <svg class="gauge-svg" viewBox="0 0 260 220" id="speedGauge">
-        <defs>
-          <linearGradient id="speedGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="60%" stop-color="#818cf8"/>
-            <stop offset="100%" stop-color="#c084fc"/>
-          </linearGradient>
-        </defs>
-        <path id="speedBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
-        <path id="speedValArc" fill="none" stroke="url(#speedGrad)" stroke-width="14" stroke-linecap="round"/>
-        <g id="speedTicks"></g>
-        <g id="speedNeedle" transform="rotate(-135 130 130)">
-          <line x1="130" y1="130" x2="130" y2="38" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
-          <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#818cf8" stroke-width="3"/>
-        </g>
-        <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="40" font-weight="800" id="speedDigital">0</text>
-        <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">KM/H</text>
-      </svg>
-      <div class="gauge-subrow">
-        <span>MPH: <strong id="speedMph">0.0</strong></span>
-        <span>Cruise: <strong id="cruiseVal">OFF</strong></span>
-      </div>
-    </div>
-
-    <!-- CENTER COCKPIT HUB -->
-    <div class="card hub-card">
-      <div class="turn-row">
-        <div class="turn-arrow" id="turnLeft" title="Left Turn Signal (0x60D)">&#9664;</div>
-        <div class="gear-box">
-          <div class="gear-current" id="gearBig">--</div>
-          <div class="gear-strip" id="gearStrip">
-            <div class="gear-pill" data-g="P">P</div>
-            <div class="gear-pill" data-g="R">R</div>
-            <div class="gear-pill" data-g="N">N</div>
-            <div class="gear-pill" data-g="D">D</div>
-            <div class="gear-pill" data-g="DS">DS</div>
+            <div class="hmi-hero-cam" id="hmiCockpitCamSlot" data-no-swipe="scroll-only">
+              <div class="cam-pills" id="camPills">
+                <button type="button" class="cam-pill active" data-cam="hero">3/4</button>
+                <button type="button" class="cam-pill" data-cam="front">Front</button>
+                <button type="button" class="cam-pill hmi-cap-hidden" data-cam="side_l" data-cap="angle:side_l">Side L</button>
+                <button type="button" class="cam-pill" data-cam="rear">Rear</button>
+                <button type="button" class="cam-pill" data-cam="top">Top</button>
+                <button type="button" class="cam-pill hmi-cap-hidden" data-cam="side_r" data-cap="angle:side_r">Side R</button>
+                <button type="button" class="cam-pill" data-cam="spin" data-orbit-label="360&#176;">Orbit</button>
+                <button type="button" class="cam-pill" id="btnRenderMode" onclick="toggleCarRenderMode()" title="Switch between 60 FPS HD Studio Sprites and optional 3D WebGL" style="border-color:rgba(16,185,129,0.5);color:#6ee7b7">HD FAST</button>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="turn-arrow" id="turnRight" title="Right Turn Signal (0x60D)">&#9654;</div>
-      </div>
 
-      <div class="odo-panel">
-        <span class="odo-label">ODOMETER · 0x5C5</span>
-        <div>
-          <span class="odo-value" id="odoVal">---,---</span>
-          <span class="odo-unit">km</span>
-        </div>
-      </div>
+          <!-- Right Telemetry Column: VQ37VHR RPM + OEM Steering Wheel + Pedals -->
+          <div class="hmi-col hmi-col--right">
+            <div class="hmi-card hmi-rpm-card">
+              <div class="hmi-rpm-head">
+                <span class="hmi-card-kicker">VQ37VHR RPM</span>
+                <span class="hmi-rpm-redline">7500 REDLINE</span>
+              </div>
+              <div class="hmi-rpm-val hu-rpm-val" id="huRpm">0</div>
+              <div>
+                <div class="hu-rpm-segments" id="huRpmSegs"></div>
+                <div class="hmi-rpm-scale">
+                  <span>0</span><span>2k</span><span>4k</span><span>6k</span><span style="color:#f87171">7.5</span><span style="color:#ef4444">9k</span>
+                </div>
+              </div>
+            </div>
 
-      <div class="telltales">
-        <div class="lamp" id="lampIgn">IGN ON</div>
-        <div class="lamp" id="lampEng">VQ37 ON</div>
-        <div class="lamp" id="lampHandbrake">PARKBRAKE</div>
-        <div class="lamp" id="lampBrake">BRAKE LTS</div>
-        <div class="lamp" id="lampParkLt">SIDE LTS</div>
-        <div class="lamp" id="lampLowBeam">XENON LOW</div>
-        <div class="lamp" id="lampHighBeam">HIGH BEAM</div>
-        <div class="lamp" id="lampAc">A/C CLUTCH</div>
-      </div>
-
-      <div class="pedals">
-        <div class="bar-group">
-          <label><span>THROTTLE (0x180)</span><strong id="throttleText">0.0%</strong></label>
-          <div class="bar-track"><div class="bar-fill" id="throttleBar" style="width:0%; background:linear-gradient(90deg,#10b981,#38bdf8)"></div></div>
-        </div>
-        <div class="bar-group">
-          <label><span>BRAKE PRS (0x292)</span><strong id="brakeText">0</strong></label>
-          <div class="bar-track"><div class="bar-fill" id="brakeBar" style="width:0%; background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TACHOMETER (VQ37VHR 7,500 RPM Redline / 9,000 RPM Scale) -->
-    <div class="card gauge-card">
-      <div class="card-title" style="width:100%">
-        <span>VQ37VHR Tachometer</span>
-        <span class="tag">0x180 · 7500 REDLINE</span>
-      </div>
-      <svg class="gauge-svg" viewBox="0 0 260 220" id="rpmGauge">
-        <defs>
-          <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="68%" stop-color="#a855f7"/>
-            <stop offset="100%" stop-color="#ef4444"/>
-          </linearGradient>
-        </defs>
-        <path id="rpmBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
-        <path id="rpmRedArc" fill="none" stroke="rgba(239,68,68,0.42)" stroke-width="14" stroke-linecap="round"/>
-        <path id="rpmValArc" fill="none" stroke="url(#rpmGrad)" stroke-width="14" stroke-linecap="round"/>
-        <g id="rpmTicks"></g>
-        <g id="rpmNeedle" transform="rotate(-135 130 130)">
-          <line x1="130" y1="130" x2="130" y2="38" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
-          <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#f43f5e" stroke-width="3"/>
-        </g>
-        <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="38" font-weight="800" id="rpmDigital">0</text>
-        <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">RPM</text>
-      </svg>
-      <div class="gauge-subrow">
-        <span>Load: <strong id="loadVal">0</strong></span>
-        <span>7AT Input: <strong id="transRpmVal">0</strong></span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ROW 2: 2012 INFINITI M37 BLACK LIVE VEHICLE MODEL + STEERING + VITALS -->
-  <section class="mid-grid">
-    <!-- STUDIO-LIT 2012 INFINITI M37 BLACK -->
-    <div class="card">
-      <div class="card-title">
-        <span>2012 Infiniti M37 (Obsidian Black) — Doors, Lights &amp; Brakes</span>
-        <span class="tag">0x60D · 0x354 · 0x292</span>
-      </div>
-      <div class="car-stage">
-        <div class="wheel-col">
-          <div class="wheel-stat">
-            <div class="wl">FRONT LEFT</div>
-            <div class="ws" id="wFL">0.0 km/h</div>
-            <div class="wp" id="tFL">TPMS idle</div>
-          </div>
-          <div class="wheel-stat">
-            <div class="wl">REAR LEFT</div>
-            <div class="ws" id="wRL">0.0 km/h</div>
-            <div class="wp" id="tRL">TPMS idle</div>
-          </div>
-        </div>
-
-        <div class="m37-visual-wrap" id="detail3dSlot">
-          <div class="m37-3d-viewport" id="m37Viewport3D">
-            <div style="display:grid;place-items:center;height:100%;font-family:var(--mono);font-size:12px;color:#64748b">Loading 3D 2012 Infiniti M37 (Y51)...</div>
-          </div>
-          <div class="m37-hint">Drag to rotate · Scroll to zoom</div>
-          <div id="detailCamSlot">
-            <div class="cam-pills" id="camPills">
-              <button class="cam-pill active" data-cam="hero">3/4 Studio</button>
-              <button class="cam-pill" data-cam="top">Top-Down</button>
-              <button class="cam-pill" data-cam="rear">Rear Brakes</button>
-              <button class="cam-pill" data-cam="spin">Auto-Cycle</button>
-              <button class="cam-pill" id="btnRenderMode" onclick="toggleCarRenderMode()" title="Switch between ultra-fast HD Studio Images (60 FPS on Head Unit) and interactive 3D WebGL" style="border-color:rgba(16,185,129,0.5);color:#6ee7b7">HD FAST</button>
+            <div class="hmi-card hmi-steer-card">
+              <div class="hmi-steer-top">
+                <span>STEERING</span>
+                <span id="huAccelG" style="color:#e2e8f0">0.00g</span>
+              </div>
+              <div class="hmi-steer-slot" id="hmiCockpitSteerSlot">
+                <div class="steer-wheel-box" id="steerWheelBox">
+                  <div class="steer-tdc" title="Top Dead Center (0&#176;)"></div>
+                  <img class="steer-img" id="steerWheelImg" src="/assets/m37_steering_wheel.png" alt="2012 Infiniti M37 Steering Wheel" draggable="false" />
+                </div>
+              </div>
+              <div class="hmi-steer-readout-row">
+                <span class="hmi-card-kicker">ANGLE</span>
+                <div class="hmi-steer-deg hu-steer-deg" id="huSteerDeg">0.0&deg;</div>
+              </div>
+              <div class="hmi-pedals">
+                <div class="hmi-pedal-row">
+                  <span style="width:30px">THR</span>
+                  <div class="hmi-bar-track hu-bar-track"><div class="hmi-bar-fill hu-bar-fill" id="huThrBar" style="width:0%;background:linear-gradient(90deg,#10b981,#38bdf8)"></div></div>
+                  <span class="hmi-pedal-val" id="huThrTxt">0%</span>
+                </div>
+                <div class="hmi-pedal-row">
+                  <span style="width:30px">BRK</span>
+                  <div class="hmi-bar-track hu-bar-track"><div class="hmi-bar-fill hu-bar-fill" id="huBrkBar" style="width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+                  <span class="hmi-pedal-val" id="huBrkTxt">0</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="wheel-col">
-          <div class="wheel-stat">
-            <div class="wl">FRONT RIGHT</div>
-            <div class="ws" id="wFR">0.0 km/h</div>
-            <div class="wp" id="tFR">TPMS idle</div>
+        <!-- Bottom Glance Vitals Strip -->
+        <div class="hmi-vitals-strip">
+          <div class="hmi-vital-chip"><span class="hmi-vital-lbl">BATTERY</span><span class="hmi-vital-val" id="huVolt" style="color:#10b981">--.-V</span></div>
+          <div class="hmi-vital-chip"><span class="hmi-vital-lbl">COOLANT</span><span class="hmi-vital-val" id="huCoolant">--&deg;C</span></div>
+          <div class="hmi-vital-chip"><span class="hmi-vital-lbl">OUTSIDE</span><span class="hmi-vital-val" id="huAmbient">--&deg;C</span></div>
+          <div class="hmi-vital-chip"><span class="hmi-vital-lbl">ENGINE</span><span class="hmi-vital-val" id="drvEngState">STANDBY</span></div>
+          <button type="button" class="hmi-vital-chip is-clickable" onclick="jumpToDiagnostics()"><span class="hmi-vital-lbl">HVAC / DTC</span><span class="hmi-vital-val" id="huHvacDtc">OFF</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PAGE 1: VEHICLE & CONTROLS (SHOWCASE + CONSULT ACTIVE TESTS + SIM)
+         =================================================================== -->
+    <section class="hmi-page" id="hmiPageControls" data-page="1" data-page-name="controls" aria-hidden="true">
+      <div class="hmi-page-scroll hmi-controls-wrap">
+        <div class="hmi-controls-grid">
+          <!-- Left: Large Car Showcase + Wheel/TPMS + Door Status Strip -->
+          <div class="hmi-controls-showcase">
+            <div class="hmi-car-hero hmi-car-hero--controls">
+              <div class="hmi-car-stage" id="hmiControlsCarSlot">
+                <div class="corner-stat fl"><div class="cl">FL</div><div class="cv" id="huWFL">0.0</div></div>
+                <div class="corner-stat fr"><div class="cl">FR</div><div class="cv" id="huWFR">0.0</div></div>
+                <div class="corner-stat rl"><div class="cl">RL</div><div class="cv" id="huWRL">0.0</div></div>
+                <div class="corner-stat rr"><div class="cl">RR</div><div class="cv" id="huWRR">0.0</div></div>
+              </div>
+              <div class="hmi-hero-cam" id="hmiControlsCamSlot" data-no-swipe="scroll-only"></div>
+            </div>
+
+            <div class="hmi-door-strip">
+              <span class="door-chip" id="chipFL">FL: Closed</span>
+              <span class="door-chip" id="chipFR">FR: Closed</span>
+              <span class="door-chip" id="chipRL">RL: Closed</span>
+              <span class="door-chip" id="chipRR">RR: Closed</span>
+              <span class="door-chip" id="chipTrunk">Trunk: Closed</span>
+              <span class="door-chip" id="chipBrake">Brakes: OFF</span>
+            </div>
           </div>
-          <div class="wheel-stat">
-            <div class="wl">REAR RIGHT</div>
-            <div class="ws" id="wRR">0.0 km/h</div>
-            <div class="wp" id="tRR">TPMS idle</div>
+
+          <!-- Right: Big Touch CONSULT Active Tests + Quick Touch Simulator -->
+          <div class="hmi-controls-deck">
+            <div class="hmi-card hmi-consult-card">
+              <div class="hmi-card-head">
+                <span class="hmi-card-kicker">VERIFIED ACTIVE TESTS (Y51 CONSULT)</span>
+                <span class="hmi-tag" id="safetyLockTag" style="color:#34d399;border-color:rgba(16,185,129,0.45)">PARKED &middot; READY</span>
+              </div>
+              <div class="hmi-action-grid">
+                <button type="button" class="act-btn" data-action="flash_highbeams">
+                  <span>&#9728; Flash High Beams</span>
+                  <span class="sub">BCM 745 &middot; 30 3B 20 02 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="flash_lowbeams">
+                  <span>&#128294; Flash Xenon Low</span>
+                  <span class="sub">BCM 745 &middot; 30 3B 20 01 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="flash_fogs">
+                  <span>&#127787; Flash Front Fogs</span>
+                  <span class="sub">BCM 745 &middot; 30 3D 20 01 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="flash_tail">
+                  <span>&#128308; Flash Tail / Park</span>
+                  <span class="sub">BCM 745 &middot; 30 3A 20 01 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="turn_left">
+                  <span>&#9664; Left Turn Signal</span>
+                  <span class="sub">BCM 745 &middot; 30 2F 20 02 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="turn_right">
+                  <span>&#9654; Right Turn Signal</span>
+                  <span class="sub">BCM 745 &middot; 30 2F 20 01 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="wipers_lo">
+                  <span>&#127783; Wipers Sweep</span>
+                  <span class="sub">BCM 745 &middot; 30 45 20 02 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="dash_chime">
+                  <span>&#128276; Dash Chime</span>
+                  <span class="sub">BCM 745 &middot; 30 10 20 01 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="ipdm_defogger">
+                  <span>&#9832; Rear Defogger</span>
+                  <span class="sub">IPDM 74D &middot; 30 0A 20 01 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="ipdm_fan">
+                  <span>&#127744; Cooling Fan</span>
+                  <span class="sub">IPDM 74D &middot; 30 09 20 02 &#10003;</span>
+                </button>
+                <button type="button" class="act-btn" data-action="lock_doors">
+                  <span>&#128274; Door Lock</span>
+                  <span class="sub">BCM 745 &middot; 30 1C 20 01</span>
+                </button>
+                <button type="button" class="act-btn" data-action="unlock_doors">
+                  <span>&#128275; Door Unlock</span>
+                  <span class="sub">BCM 745 &middot; 30 1C 20 02</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hmi-card hmi-sim-card">
+              <div class="hmi-card-head">
+                <span class="hmi-card-kicker">QUICK TOUCH SIMULATOR</span>
+                <button type="button" class="hmi-tile hmi-tile--sm hmi-tile--primary" data-hmi-sim-toggle="open">Full Sim Drawer</button>
+              </div>
+              <div class="hmi-sim-quick-grid">
+                <button type="button" class="hmi-tile" data-sim="door_fl" onclick="simQuickToggle('door_fl')">FL Door</button>
+                <button type="button" class="hmi-tile" data-sim="door_fr" onclick="simQuickToggle('door_fr')">FR Door</button>
+                <button type="button" class="hmi-tile" data-sim="door_rl" onclick="simQuickToggle('door_rl')">RL Door</button>
+                <button type="button" class="hmi-tile" data-sim="trunk" onclick="simQuickToggle('trunk')">Trunk</button>
+                <button type="button" class="hmi-tile" data-sim="lowBeam" onclick="simQuickToggle('lowBeam')">Low Beam</button>
+                <button type="button" class="hmi-tile" data-sim="highBeam" onclick="simQuickToggle('highBeam')">High Beam</button>
+                <button type="button" class="hmi-tile" data-sim="brake" onclick="simQuickToggle('brake')">Brake</button>
+                <button type="button" class="hmi-tile" data-sim="hazard" onclick="simQuickHazard()">Hazard</button>
+                <button type="button" class="hmi-tile" data-sim="slowDrive" onclick="simQuickToggle('slowDrive')">35 km/h</button>
+                <button type="button" class="hmi-tile" data-sim="drive" onclick="simQuickToggle('drive')">95 km/h</button>
+                <button type="button" class="hmi-tile" data-sim-steer="l" onclick="simQuickSteer(-180)">&#9664; Steer</button>
+                <button type="button" class="hmi-tile" data-sim-steer="r" onclick="simQuickSteer(180)">Steer &#9654;</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="door-badges">
-        <span class="door-chip" id="chipFL">FL: Closed</span>
-        <span class="door-chip" id="chipFR">FR: Closed</span>
-        <span class="door-chip" id="chipRL">RL: Closed</span>
-        <span class="door-chip" id="chipRR">RR: Closed</span>
-        <span class="door-chip" id="chipTrunk">Trunk: Closed</span>
-        <span class="door-chip" id="chipBrake">Brakes: OFF</span>
-      </div>
-    </div>
+    <!-- ===================================================================
+         PAGE 2: VITALS & DIAGNOSTICS (ELECTRICAL / THERMAL / 12-ECU SCANNER)
+         =================================================================== -->
+    <section class="hmi-page" id="hmiPageDiagnostics" data-page="2" data-page-name="diagnostics" aria-hidden="true">
+      <div class="hmi-page-scroll hmi-diag-wrap">
+        <!-- 6 Large Vitals Tiles -->
+        <div class="hmi-vitals-deck">
+          <div class="metric-tile">
+            <div class="ml"><span>12V Battery / Alt</span><span id="voltBadge" style="color:var(--emerald)">--</span></div>
+            <div class="mv"><span id="voltVal">--.-</span><small>V</small></div>
+            <div class="bar-track"><div class="bar-fill" id="voltBar" style="width:0%;background:var(--emerald)"></div></div>
+          </div>
 
-    <!-- STEERING ANGLE & DYNAMICS -->
-    <div class="card">
-      <div class="card-title">
-        <span>Steering &amp; Dynamics</span>
-        <span class="tag">0x002 · 0x292</span>
-      </div>
-      <div class="steer-wrap">
-        <div id="detailSteerSlot">
-          <div class="steer-wheel-box" id="steerWheelBox">
-            <div class="steer-tdc" title="Top Dead Center (0°)"></div>
-            <img class="steer-img" id="steerWheelImg" src="/assets/m37_steering_wheel.png" alt="2012 Infiniti M37 Steering Wheel" draggable="false" />
+          <div class="metric-tile">
+            <div class="ml"><span>Coolant Temp</span><span>0x551</span></div>
+            <div class="mv"><span id="coolantVal">--</span><small>&deg;C</small></div>
+            <div class="bar-track"><div class="bar-fill" id="coolantBar" style="width:0%;background:var(--cyan)"></div></div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="ml"><span>Outside Ambient</span><span>0x54C</span></div>
+            <div class="mv"><span id="ambientVal">--.-</span><small>&deg;C</small></div>
+            <div class="ms" id="ambientSub">Exterior sensor</div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="ml"><span>HVAC / Blower</span><span>0x54B</span></div>
+            <div class="mv"><span id="hvacVal">--</span></div>
+            <div class="ms" id="hvacSub">A/C Clutch: OFF</div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="ml"><span>Fuel Pulse / ECM</span><span>0x580</span></div>
+            <div class="mv"><span id="fuelPulseVal">0</span><small>cnt</small></div>
+            <div class="ms">ECM Byte1: <strong id="ecmByte1">--</strong></div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="ml"><span>Power / Security</span><span>0x60D &middot; 0x358</span></div>
+            <div class="mv" style="font-size:22px" id="pwrState">--</div>
+            <div class="ms" id="warnState">Oil OK &middot; TCS OK</div>
           </div>
         </div>
-        <div class="steer-readout" id="steerDeg">0.0&deg;</div>
-        <div class="steer-meta">
-          <span>Rate: <strong id="steerRate">0.0</strong>&deg;/s</span>
-          <span>Accel: <strong id="accelG">0.00</strong> g</span>
-        </div>
-      </div>
-    </div>
 
-    <!-- VITALS / ELECTRICAL / THERMAL / HVAC -->
-    <div class="card">
-      <div class="card-title">
-        <span>Electrical, Thermal &amp; Climate</span>
-        <span class="tag">ATRV · 0x551 · 0x54C · 0x54B</span>
-      </div>
-      <div class="vitals-grid">
-        <div class="metric-tile">
-          <div class="ml"><span>12V Battery / Alt</span><span id="voltBadge" style="color:var(--emerald)">--</span></div>
-          <div class="mv"><span id="voltVal">--.-</span><small>V</small></div>
-          <div class="bar-track"><div class="bar-fill" id="voltBar" style="width:0%; background:var(--emerald)"></div></div>
+        <!-- ESP32 Wi-Fi Hub & Bluetooth Connection Launcher -->
+        <div class="hmi-card hmi-conn-card">
+          <div class="hmi-conn-info">
+            <div class="hmi-conn-title">ESP32 WI-FI HUB (192.168.4.1) &amp; BLUETOOTH OBD-II</div>
+            <div class="hmi-conn-sub">Switch telemetry source, pair KONNWEI BLE/SPP adapter, or sync trip logs to Home Assistant.</div>
+          </div>
+          <div class="hmi-conn-actions">
+            <button type="button" class="btn-primary" onclick="openBtModal()">Connection Setup</button>
+            <button type="button" class="btn-toggle" onclick="syncEspToHa()" style="border-color:rgba(16,185,129,0.55);color:#6ee7b7">Sync Home Assistant</button>
+            <button type="button" class="btn-toggle" onclick="openEspPortal()">ESP32 Trips Portal</button>
+          </div>
         </div>
 
-        <div class="metric-tile">
-          <div class="ml"><span>Coolant Temp</span><span>0x551</span></div>
-          <div class="mv"><span id="coolantVal">--</span><small>&deg;C</small></div>
-          <div class="bar-track"><div class="bar-fill" id="coolantBar" style="width:0%; background:var(--cyan)"></div></div>
-        </div>
+        <!-- 12-ECU Fault Scanner -->
+        <div class="hmi-card hmi-scanner-card" id="diagSection">
+          <div class="hmi-card-head">
+            <span class="hmi-card-kicker">SYSTEM ERRORS &amp; 12-ECU FAULT SCANNER (INCL. SRS AIRBAG)</span>
+            <span class="hmi-tag" id="lastScanTag">Not scanned yet</span>
+          </div>
 
-        <div class="metric-tile">
-          <div class="ml"><span>Outside Ambient</span><span>0x54C</span></div>
-          <div class="mv"><span id="ambientVal">--.-</span><small>&deg;C</small></div>
-          <div class="ms" id="ambientSub">Exterior sensor</div>
-        </div>
+          <div class="live-alerts" id="liveAlertsStrip">
+            <span class="alert-badge">Live CAN Monitors: OK</span>
+          </div>
 
-        <div class="metric-tile">
-          <div class="ml"><span>HVAC / Blower</span><span>0x54B</span></div>
-          <div class="mv"><span id="hvacVal">--</span></div>
-          <div class="ms" id="hvacSub">A/C Clutch: OFF</div>
-        </div>
+          <div class="hmi-scanner-actions">
+            <button type="button" class="btn-primary" id="btnScanDtcs">Scan All 12 ECUs</button>
+            <button type="button" class="btn-danger" id="btnClearAllDtcs">Clear All Fault Codes</button>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted)" id="scanStatusText">Scans ECM, 7AT, SRS Airbag, ABS/VDC, Cluster, HVAC, BCM, EPS, IPDM, I-Key, AFS &amp; Sonar</span>
+          </div>
 
-        <div class="metric-tile">
-          <div class="ml"><span>Fuel Pulse / ECM</span><span>0x580</span></div>
-          <div class="mv"><span id="fuelPulseVal">0</span><small>cnt</small></div>
-          <div class="ms">ECM Byte1: <strong id="ecmByte1">--</strong></div>
-        </div>
+          <div class="ecu-grid" id="ecuGrid">
+            <div class="ecu-card"><div class="ecu-head"><span>7E0</span><span>ECM</span></div><div class="ecu-name">VQ37VHR Engine</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>7E1</span><span>TCM</span></div><div class="ecu-name">7-Speed AT</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>752</span><span>SRS</span></div><div class="ecu-name">Airbag Control</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>740</span><span>ABS</span></div><div class="ecu-name">ABS / VDC</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>743</span><span>MTR</span></div><div class="ecu-name">Cluster Meter</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>744</span><span>HVAC</span></div><div class="ecu-name">Auto Climate</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>745</span><span>BCM</span></div><div class="ecu-name">Body Control</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>747</span><span>EPS</span></div><div class="ecu-name">Steering / EPS</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>74D</span><span>IPDM</span></div><div class="ecu-name">IPDM E/R Relays</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>710</span><span>IKEY</span></div><div class="ecu-name">I-Key / Lock</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>74F</span><span>AFS</span></div><div class="ecu-name">AFS / Memory</div><div class="ecu-stat">Ready to scan</div></div>
+            <div class="ecu-card"><div class="ecu-head"><span>754</span><span>AVM</span></div><div class="ecu-name">Sonar / Camera</div><div class="ecu-stat">Ready to scan</div></div>
+          </div>
 
-        <div class="metric-tile">
-          <div class="ml"><span>Power / Security</span><span>0x60D · 0x358</span></div>
-          <div class="mv" style="font-size:17px" id="pwrState">--</div>
-          <div class="ms" id="warnState">Oil OK · TCS OK</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ROW 3: SYSTEM ERRORS (8-ECU DTC SCANNER) + OBD-II CONTROLS & ACTIVE TESTS -->
-  <section class="diag-grid" id="diagSection">
-    <!-- SYSTEM ERRORS & 8-ECU DTC SCANNER -->
-    <div class="card">
-      <div class="card-title">
-        <span>System Errors &amp; 12-ECU Fault Scanner (incl. SRS Airbag)</span>
-        <span class="tag" id="lastScanTag">Not scanned yet</span>
-      </div>
-
-      <!-- Always-on Live CAN Health Alerts -->
-      <div class="live-alerts" id="liveAlertsStrip">
-        <span class="alert-badge">Live CAN Monitors: OK</span>
-      </div>
-
-      <!-- Scan & Clear Controls -->
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px">
-        <button class="btn-primary" id="btnScanDtcs">Scan All 12 ECUs</button>
-        <button class="btn-danger" id="btnClearAllDtcs">Clear All Fault Codes</button>
-        <span style="font-family:var(--mono); font-size:11px; color:var(--muted)" id="scanStatusText">Scans ECM, 7AT, SRS Airbag, ABS/VDC, Cluster, HVAC, BCM, EPS, IPDM, I-Key, AFS &amp; Sonar</span>
-      </div>
-
-      <!-- 12-ECU Status Grid -->
-      <div class="ecu-grid" id="ecuGrid">
-        <div class="ecu-card"><div class="ecu-head"><span>7E0</span><span>ECM</span></div><div class="ecu-name">VQ37VHR Engine</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>7E1</span><span>TCM</span></div><div class="ecu-name">7-Speed AT</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>752</span><span>SRS</span></div><div class="ecu-name">Airbag Control</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>740</span><span>ABS</span></div><div class="ecu-name">ABS / VDC</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>743</span><span>MTR</span></div><div class="ecu-name">Cluster Meter</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>744</span><span>HVAC</span></div><div class="ecu-name">Auto Climate</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>745</span><span>BCM</span></div><div class="ecu-name">Body Control</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>747</span><span>EPS</span></div><div class="ecu-name">Steering / EPS</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>74D</span><span>IPDM</span></div><div class="ecu-name">IPDM E/R Relays</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>710</span><span>IKEY</span></div><div class="ecu-name">I-Key / Lock</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>74F</span><span>AFS</span></div><div class="ecu-name">AFS / Memory</div><div class="ecu-stat">Ready to scan</div></div>
-        <div class="ecu-card"><div class="ecu-head"><span>754</span><span>AVM</span></div><div class="ecu-name">Sonar / Camera</div><div class="ecu-stat">Ready to scan</div></div>
-      </div>
-
-      <!-- Detailed Fault Code List -->
-      <div class="dtc-list" id="dtcList">
-        <div style="font-family:var(--mono); font-size:12px; color:var(--muted); padding:8px 2px">
-          Click <strong>Scan All 12 ECUs</strong> to read stored &amp; active fault codes across every module including SRS Airbag.
+          <div class="dtc-list" id="dtcList">
+            <div style="font-family:var(--mono);font-size:12.5px;color:var(--muted);padding:8px 2px">
+              Tap <strong>Scan All 12 ECUs</strong> to read stored &amp; active fault codes across every module including SRS Airbag.
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- OBD-II VEHICLE CONTROLS & ACTIVE TESTS (Verified Y51 30 <lid> 20 <val>!) -->
-    <div class="card">
-      <div class="card-title">
-        <span>Infiniti M37 Verified Active Tests (Y51 CONSULT)</span>
-        <span class="tag" id="safetyLockTag" style="color:#34d399; border-color:rgba(16,185,129,0.4)">PARKED · READY</span>
-      </div>
+    <!-- ===================================================================
+         PAGE 3: ENGINEER / FULL CAN (POLLING, GAUGES, RAW CONSOLE, CAN BUS)
+         =================================================================== -->
+    <section class="hmi-page" id="hmiPageEngineer" data-page="3" data-page-name="engineer" aria-hidden="true">
+      <div class="hmi-page-scroll hmi-eng-wrap">
+        <div class="hmi-card hmi-eng-toolbar">
+          <div class="hmi-eng-controls">
+            <div class="mode-group" title="Switch live CAN polling speed profile">
+              <button type="button" class="mode-btn active" data-mode="turbo">TURBO</button>
+              <button type="button" class="mode-btn" data-mode="balanced">BALANCED</button>
+              <button type="button" class="mode-btn" data-mode="all">ALL 41</button>
+            </div>
+            <button type="button" class="btn-toggle" id="btnEngRenderMode" onclick="toggleCarRenderMode()" title="Toggle between 60 FPS HD Studio Sprites and optional 3D WebGL model" style="border-color:rgba(16,185,129,0.55);color:#6ee7b7">RENDER: HD FAST</button>
+          </div>
+          <div class="hmi-eng-stats">
+            <div class="pill">RPM: <strong id="rpmHzVal" style="color:#10b981">0.0</strong> Hz</div>
+            <div class="pill">Doors/Lts: <strong id="bodyHzVal" style="color:#38bdf8">0.0</strong> Hz</div>
+            <div class="pill">Rate: <strong id="frameFps">0.0</strong>/s</div>
+            <div class="pill">IDs: <strong id="idCount">0</strong></div>
+          </div>
+        </div>
 
-      <div class="action-grid">
-        <button class="act-btn" data-action="flash_highbeams">
-          <span>&#9728; Flash High Beams</span>
-          <span class="sub">BCM 745 · 30 3B 20 02 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="flash_lowbeams">
-          <span>&#128294; Flash Xenon Low</span>
-          <span class="sub">BCM 745 · 30 3B 20 01 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="flash_fogs">
-          <span>&#127787; Flash Front Fogs</span>
-          <span class="sub">BCM 745 · 30 3D 20 01 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="flash_tail">
-          <span>&#128308; Flash Tail / Parking</span>
-          <span class="sub">BCM 745 · 30 3A 20 01 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="turn_left">
-          <span>&#9664; Left Turn Signal</span>
-          <span class="sub">BCM 745 · 30 2F 20 02 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="turn_right">
-          <span>&#9654; Right Turn Signal</span>
-          <span class="sub">BCM 745 · 30 2F 20 01 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="wipers_lo">
-          <span>&#127783; Wipers Sweep (LO)</span>
-          <span class="sub">BCM 745 · 30 45 20 02 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="dash_chime">
-          <span>&#128276; Dashboard Chime</span>
-          <span class="sub">BCM 745 · 30 10 20 01 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="ipdm_defogger">
-          <span>&#9832; Rear Defogger</span>
-          <span class="sub">IPDM 74D · 30 0A 20 01 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="ipdm_fan">
-          <span>&#127744; Cooling Fan (MID)</span>
-          <span class="sub">IPDM 74D · 30 09 20 02 &#10003;</span>
-        </button>
-        <button class="act-btn" data-action="lock_doors">
-          <span>&#128274; Door Lock (0x1C)</span>
-          <span class="sub">BCM 745 · 30 1C 20 01</span>
-        </button>
-        <button class="act-btn" data-action="unlock_doors">
-          <span>&#128275; Door Unlock (0x1C)</span>
-          <span class="sub">BCM 745 · 30 1C 20 02</span>
-        </button>
-      </div>
+        <main id="detailMain">
+          <!-- ROW 1: ANALOG INSTRUMENT CLUSTER -->
+          <section class="cluster-grid hmi-eng-cluster">
+            <div class="card gauge-card">
+              <div class="card-title" style="width:100%">
+                <span>Vehicle Speed</span>
+                <span class="tag">0x354 / 0x355</span>
+              </div>
+              <svg class="gauge-svg" viewBox="0 0 260 220" id="speedGauge">
+                <defs>
+                  <linearGradient id="speedGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="60%" stop-color="#818cf8"/>
+                    <stop offset="100%" stop-color="#c084fc"/>
+                  </linearGradient>
+                </defs>
+                <path id="speedBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
+                <path id="speedValArc" fill="none" stroke="url(#speedGrad)" stroke-width="14" stroke-linecap="round"/>
+                <g id="speedTicks"></g>
+                <g id="speedNeedle" transform="rotate(-135 130 130)">
+                  <line x1="130" y1="130" x2="130" y2="38" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#818cf8" stroke-width="3"/>
+                </g>
+                <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="40" font-weight="800" id="speedDigital">0</text>
+                <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">KM/H</text>
+              </svg>
+              <div class="gauge-subrow">
+                <span>MPH: <strong id="speedMph">0.0</strong></span>
+                <span>Cruise: <strong id="cruiseVal">OFF</strong></span>
+              </div>
+            </div>
 
-      <div class="card-title" style="margin-top:6px; margin-bottom:8px">
-        <span>Custom ECU / CONSULT Command Console</span>
-      </div>
-      <div class="raw-console">
-        <select class="raw-select" id="rawEcuSelect">
-          <option value="745">745 BCM</option>
-          <option value="74D">74D IPDM</option>
-          <option value="752">752 SRS Airbag</option>
-          <option value="744">744 HVAC</option>
-          <option value="743">743 Meter</option>
-          <option value="7E0">7E0 ECM</option>
-          <option value="7E1">7E1 TCM</option>
-          <option value="740">740 ABS</option>
-          <option value="747">747 EPS</option>
-          <option value="710">710 I-Key</option>
-          <option value="74F">74F AFS</option>
-          <option value="754">754 Sonar</option>
-          <option value="7DF">7DF All</option>
-        </select>
-        <input class="raw-input" id="rawHexInput" placeholder="Hex cmd (e.g. 1902FF)" value="1902FF">
-        <label style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11px;color:var(--muted);cursor:pointer">
-          <input type="checkbox" id="rawSessionChk" checked> 10C0
-        </label>
-        <button class="btn-primary" id="btnSendRaw" style="padding:6px 12px">Send</button>
-      </div>
+            <div class="card hub-card">
+              <div class="turn-row">
+                <div class="turn-arrow" id="turnLeft" title="Left Turn Signal (0x60D)">&#9664;</div>
+                <div class="gear-box">
+                  <div class="gear-current" id="gearBig">--</div>
+                  <div class="gear-strip" id="gearStrip">
+                    <div class="gear-pill" data-g="P">P</div>
+                    <div class="gear-pill" data-g="R">R</div>
+                    <div class="gear-pill" data-g="N">N</div>
+                    <div class="gear-pill" data-g="D">D</div>
+                    <div class="gear-pill" data-g="DS">DS</div>
+                  </div>
+                </div>
+                <div class="turn-arrow" id="turnRight" title="Right Turn Signal (0x60D)">&#9654;</div>
+              </div>
 
-      <div class="action-log" id="actionLog">
-        <div class="info">[READY] Stationary safety interlock active. Commands pause CAN stream briefly and auto-resume.</div>
-      </div>
-    </div>
-  </section>
+              <div class="odo-panel">
+                <span class="odo-label">ODOMETER &middot; 0x5C5</span>
+                <div>
+                  <span class="odo-value" id="odoVal">---,---</span>
+                  <span class="odo-unit">km</span>
+                </div>
+              </div>
 
-  <!-- ROW 4: REAL-TIME TELEMETRY CHART -->
-  <section class="card">
-    <div class="card-title">
-      <span>Live Telemetry Stream (Rolling History)</span>
-      <div class="chart-legend">
-        <span class="leg-item"><span class="leg-swatch" style="background:#f43f5e"></span>RPM</span>
-        <span class="leg-item"><span class="leg-swatch" style="background:#38bdf8"></span>Speed (km/h)</span>
-        <span class="leg-item"><span class="leg-swatch" style="background:#10b981"></span>Voltage (V)</span>
-        <span class="leg-item"><span class="leg-swatch" style="background:#a855f7"></span>Throttle (%)</span>
-      </div>
-    </div>
-    <div class="chart-wrap">
-      <canvas id="liveChart"></canvas>
-    </div>
-  </section>
+              <div class="telltales">
+                <div class="lamp" id="lampIgn">IGN ON</div>
+                <div class="lamp" id="lampEng">VQ37 ON</div>
+                <div class="lamp" id="lampHandbrake">PARKBRAKE</div>
+                <div class="lamp" id="lampBrake">BRAKE LTS</div>
+                <div class="lamp" id="lampParkLt">SIDE LTS</div>
+                <div class="lamp" id="lampLowBeam">XENON LOW</div>
+                <div class="lamp" id="lampHighBeam">HIGH BEAM</div>
+                <div class="lamp" id="lampAc">A/C CLUTCH</div>
+              </div>
 
-  <!-- ROW 4: ALL LIVE CAN BUS IDs INSPECTOR -->
-  <section class="card">
-    <div class="can-toolbar">
-      <div class="card-title" style="margin:0">
-        <span>Live CAN Bus Matrix — 2012 Infiniti M37 (All Captured IDs)</span>
+              <div class="pedals">
+                <div class="bar-group">
+                  <label><span>THROTTLE (0x180)</span><strong id="throttleText">0.0%</strong></label>
+                  <div class="bar-track"><div class="bar-fill" id="throttleBar" style="width:0%;background:linear-gradient(90deg,#10b981,#38bdf8)"></div></div>
+                </div>
+                <div class="bar-group">
+                  <label><span>BRAKE PRS (0x292)</span><strong id="brakeText">0</strong></label>
+                  <div class="bar-track"><div class="bar-fill" id="brakeBar" style="width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card gauge-card">
+              <div class="card-title" style="width:100%">
+                <span>VQ37VHR Tachometer</span>
+                <span class="tag">0x180 &middot; 7500 REDLINE</span>
+              </div>
+              <svg class="gauge-svg" viewBox="0 0 260 220" id="rpmGauge">
+                <defs>
+                  <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="68%" stop-color="#a855f7"/>
+                    <stop offset="100%" stop-color="#ef4444"/>
+                  </linearGradient>
+                </defs>
+                <path id="rpmBgArc" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" stroke-linecap="round"/>
+                <path id="rpmRedArc" fill="none" stroke="rgba(239,68,68,0.42)" stroke-width="14" stroke-linecap="round"/>
+                <path id="rpmValArc" fill="none" stroke="url(#rpmGrad)" stroke-width="14" stroke-linecap="round"/>
+                <g id="rpmTicks"></g>
+                <g id="rpmNeedle" transform="rotate(-135 130 130)">
+                  <line x1="130" y1="130" x2="130" y2="38" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#f43f5e" stroke-width="3"/>
+                </g>
+                <text x="130" y="168" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="38" font-weight="800" id="rpmDigital">0</text>
+                <text x="130" y="188" text-anchor="middle" fill="#8b9bb4" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">RPM</text>
+              </svg>
+              <div class="gauge-subrow">
+                <span>Load: <strong id="loadVal">0</strong></span>
+                <span>7AT Input: <strong id="transRpmVal">0</strong></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ROW 2: ENGINEERING VEHICLE STAGE + WHEEL SPEEDS + STEERING -->
+          <section class="mid-grid" style="grid-template-columns:1.5fr 0.9fr">
+            <div class="card">
+              <div class="card-title">
+                <span>2012 Infiniti M37 (Obsidian Black) &mdash; Engineering Stage</span>
+                <span class="tag">0x60D &middot; 0x354 &middot; 0x292</span>
+              </div>
+              <div class="car-stage">
+                <div class="wheel-col">
+                  <div class="wheel-stat">
+                    <div class="wl">FRONT LEFT</div>
+                    <div class="ws" id="wFL">0.0 km/h</div>
+                    <div class="wp" id="tFL">TPMS idle</div>
+                  </div>
+                  <div class="wheel-stat">
+                    <div class="wl">REAR LEFT</div>
+                    <div class="ws" id="wRL">0.0 km/h</div>
+                    <div class="wp" id="tRL">TPMS idle</div>
+                  </div>
+                </div>
+
+                <div class="m37-visual-wrap" id="detail3dSlot">
+                  <div class="m37-hint">HD Studio Layers &middot; 60 FPS Zero-Lag</div>
+                  <div id="detailCamSlot"></div>
+                </div>
+
+                <div class="wheel-col">
+                  <div class="wheel-stat">
+                    <div class="wl">FRONT RIGHT</div>
+                    <div class="ws" id="wFR">0.0 km/h</div>
+                    <div class="wp" id="tFR">TPMS idle</div>
+                  </div>
+                  <div class="wheel-stat">
+                    <div class="wl">REAR RIGHT</div>
+                    <div class="ws" id="wRR">0.0 km/h</div>
+                    <div class="wp" id="tRR">TPMS idle</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>Steering &amp; Dynamics</span>
+                <span class="tag">0x002 &middot; 0x292</span>
+              </div>
+              <div class="steer-wrap">
+                <div id="detailSteerSlot"></div>
+                <div class="steer-readout" id="steerDeg">0.0&deg;</div>
+                <div class="steer-meta">
+                  <span>Rate: <strong id="steerRate">0.0</strong>&deg;/s</span>
+                  <span>Accel: <strong id="accelG">0.00</strong> g</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ROW 3: CUSTOM ECU / CONSULT RAW COMMAND CONSOLE -->
+          <section class="card hmi-raw-console-card">
+            <div class="card-title">
+              <span>Custom ECU / CONSULT Command Console</span>
+              <span class="tag">ISO-TP / UDS 10 C0</span>
+            </div>
+            <div class="raw-console">
+              <select class="raw-select" id="rawEcuSelect">
+                <option value="745">745 BCM</option>
+                <option value="74D">74D IPDM</option>
+                <option value="752">752 SRS Airbag</option>
+                <option value="744">744 HVAC</option>
+                <option value="743">743 Meter</option>
+                <option value="7E0">7E0 ECM</option>
+                <option value="7E1">7E1 TCM</option>
+                <option value="740">740 ABS</option>
+                <option value="747">747 EPS</option>
+                <option value="710">710 I-Key</option>
+                <option value="74F">74F AFS</option>
+                <option value="754">754 Sonar</option>
+                <option value="7DF">7DF All</option>
+              </select>
+              <input class="raw-input" id="rawHexInput" placeholder="Hex cmd (e.g. 1902FF)" value="1902FF">
+              <label style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer">
+                <input type="checkbox" id="rawSessionChk" checked> 10C0
+              </label>
+              <button type="button" class="btn-primary" id="btnSendRaw">Send</button>
+            </div>
+            <div class="action-log" id="actionLog">
+              <div class="info">[READY] Stationary safety interlock active. Commands pause CAN stream briefly and auto-resume.</div>
+            </div>
+          </section>
+
+          <!-- ROW 4: REAL-TIME TELEMETRY CHART -->
+          <section class="card hmi-chart-card">
+            <div class="card-title">
+              <span>Live Telemetry Stream (Rolling History)</span>
+              <div class="chart-legend">
+                <span class="leg-item"><span class="leg-swatch" style="background:#f43f5e"></span>RPM</span>
+                <span class="leg-item"><span class="leg-swatch" style="background:#38bdf8"></span>Speed (km/h)</span>
+                <span class="leg-item"><span class="leg-swatch" style="background:#10b981"></span>Voltage (V)</span>
+                <span class="leg-item"><span class="leg-swatch" style="background:#a855f7"></span>Throttle (%)</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="liveChart"></canvas>
+            </div>
+          </section>
+
+          <!-- ROW 5: RAW CAN BUS MATRIX -->
+          <section class="card hmi-can-card">
+            <div class="can-toolbar">
+              <div class="card-title" style="margin:0">
+                <span>Live CAN Bus Matrix &mdash; 2012 Infiniti M37 (All Captured IDs)</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input type="text" class="can-search" id="canSearch" placeholder="Filter CAN ID or module (e.g. 60D, door)...">
+                <button type="button" class="btn-toggle" id="btnChangedOnly">Changed Only</button>
+              </div>
+            </div>
+            <div class="can-table-wrap" data-no-swipe="scroll-only">
+              <table class="can-table">
+                <thead>
+                  <tr>
+                    <th style="width:82px">CAN ID</th>
+                    <th style="width:46px">DLC</th>
+                    <th>Payload Bytes (live diff highlighted)</th>
+                    <th style="width:270px">Module / Decoded Signal</th>
+                    <th style="width:74px">Count</th>
+                    <th style="width:74px">Age</th>
+                  </tr>
+                </thead>
+                <tbody id="canTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
-        <input type="text" class="can-search" id="canSearch" placeholder="Filter CAN ID or module (e.g. 60D, door)...">
-        <button class="btn-toggle" id="btnChangedOnly">Changed Only</button>
+    </section>
+
+  </div>
+</div>
+
+<!-- 3. BOTTOM AUTOMOTIVE TOUCH NAVIGATION DOCK -->
+<nav class="hmi-dock" id="hmiDock" aria-label="Dashboard pages">
+  <div class="hmi-dock-tabs">
+    <button type="button" class="hmi-tab active" data-page="0" data-page-name="cockpit">
+      <span class="hmi-tab-ico">&#9673;</span><span class="hmi-tab-lbl">COCKPIT</span>
+    </button>
+    <button type="button" class="hmi-tab" data-page="1" data-page-name="controls">
+      <span class="hmi-tab-ico">&#9881;</span><span class="hmi-tab-lbl">CONTROLS</span>
+    </button>
+    <button type="button" class="hmi-tab" data-page="2" data-page-name="diagnostics">
+      <span class="hmi-tab-ico">&#9889;</span><span class="hmi-tab-lbl">VITALS &amp; DTC</span>
+    </button>
+    <button type="button" class="hmi-tab" data-page="3" data-page-name="engineer">
+      <span class="hmi-tab-ico">&#9776;</span><span class="hmi-tab-lbl">ENGINEER</span>
+    </button>
+  </div>
+  <div class="hmi-dock-dots" id="hmiDockDots" aria-hidden="true">
+    <button type="button" class="hmi-dot active" data-page="0" tabindex="-1"></button>
+    <button type="button" class="hmi-dot" data-page="1" tabindex="-1"></button>
+    <button type="button" class="hmi-dot" data-page="2" tabindex="-1"></button>
+    <button type="button" class="hmi-dot" data-page="3" tabindex="-1"></button>
+  </div>
+</nav>
+
+<!-- 4. SLIDE-UP TOUCH SIMULATOR SHEET (48px+ TILES, NEVER COVERS HERO CAR) -->
+<aside class="hmi-sim-sheet" id="hmiSimSheet" aria-hidden="true">
+  <div class="hmi-sim-handle" data-sim-handle>
+    <span class="hmi-sim-grip"></span>
+    <span class="hmi-sim-title">INTERACTIVE TEST SIMULATOR</span>
+    <div class="hmi-sim-head-btns">
+      <button type="button" class="hmi-tile hmi-tile--sm" onclick="simReset()">Reset</button>
+      <button type="button" class="hmi-tile hmi-tile--sm hmi-tile--danger" onclick="toggleSimMode(false)">Close</button>
+    </div>
+  </div>
+  <div class="hmi-sim-body" id="simBar">
+    <div class="hmi-sim-row">
+      <span class="hmi-sim-group-lbl">ANGLES</span>
+      <button type="button" class="sim-btn on" data-sim-cam="hero" onclick="simView('hero')">3/4</button>
+      <button type="button" class="sim-btn" data-sim-cam="front" onclick="simView('front')">Front</button>
+      <button type="button" class="sim-btn hmi-cap-hidden" data-sim-cam="side_l" data-cap="angle:side_l" onclick="simView('side_l')">Side L</button>
+      <button type="button" class="sim-btn" data-sim-cam="rear" onclick="simView('rear')">Rear</button>
+      <button type="button" class="sim-btn" data-sim-cam="top" onclick="simView('top')">Top</button>
+      <button type="button" class="sim-btn hmi-cap-hidden" data-sim-cam="side_r" data-cap="angle:side_r" onclick="simView('side_r')">Side R</button>
+      <button type="button" class="sim-btn hmi-cap-hidden" data-sim-cam="spin" data-cap="orbit" onclick="simView('spin')">360&deg; Orbit</button>
+    </div>
+    <div class="hmi-sim-row">
+      <span class="hmi-sim-group-lbl">DOORS</span>
+      <button type="button" class="sim-btn" data-sim="door_fl" onclick="simToggle('door_fl')">FL</button>
+      <button type="button" class="sim-btn" data-sim="door_fr" onclick="simToggle('door_fr')">FR</button>
+      <button type="button" class="sim-btn" data-sim="door_rl" onclick="simToggle('door_rl')">RL</button>
+      <button type="button" class="sim-btn" data-sim="door_rr" onclick="simToggle('door_rr')">RR</button>
+      <button type="button" class="sim-btn" data-sim="trunk" onclick="simToggle('trunk')">Trunk</button>
+      <button type="button" class="sim-btn hmi-cap-hidden" data-sim="mirrorsFolded" data-cap="mirrors:folded" onclick="simToggle('mirrorsFolded')">Fold Mirrors</button>
+    </div>
+    <div class="hmi-sim-row">
+      <span class="hmi-sim-group-lbl">LIGHTS</span>
+      <button type="button" class="sim-btn hmi-cap-hidden" data-sim="drl" data-cap="light:drl" onclick="simToggle('drl')">DRL</button>
+      <button type="button" class="sim-btn" data-sim="parking" onclick="simToggle('parking')">Park</button>
+      <button type="button" class="sim-btn hmi-cap-hidden" data-sim="fog" data-cap="light:fog" onclick="simToggle('fog')">Fog</button>
+      <button type="button" class="sim-btn" data-sim="lowBeam" onclick="simToggle('lowBeam')">Low</button>
+      <button type="button" class="sim-btn" data-sim="highBeam" onclick="simToggle('highBeam')">High</button>
+      <button type="button" class="sim-btn" data-sim="brake" onclick="simToggle('brake')">Brake</button>
+      <button type="button" class="sim-btn" data-sim="reverse" onclick="simToggle('reverse')">Rev</button>
+      <button type="button" class="sim-btn" data-sim="turnLeft" onclick="simToggle('turnLeft')">&#9664; L</button>
+      <button type="button" class="sim-btn" data-sim="turnRight" onclick="simToggle('turnRight')">R &#9654;</button>
+      <button type="button" class="sim-btn" data-sim="hazard" onclick="simToggleHazard()">Hazard</button>
+      <button type="button" class="sim-btn hmi-cap-hidden" data-sim="interior" data-cap="light:interior" onclick="simToggle('interior')">Interior</button>
+      <button type="button" class="sim-btn hmi-cap-hidden" data-sim="puddle" data-cap="light:puddle" onclick="simToggle('puddle')">Puddle</button>
+    </div>
+    <div class="hmi-sim-row">
+      <span class="hmi-sim-group-lbl">DRIVE</span>
+      <button type="button" class="sim-btn" data-sim="slowDrive" onclick="simToggle('slowDrive')">35 km/h</button>
+      <button type="button" class="sim-btn" data-sim="drive" onclick="simToggle('drive')">95 km/h</button>
+      <button type="button" class="sim-btn" data-sim-steer="l" onclick="simSteer(-180)" title="Steer front wheels left (-180°)">&#9664; Steer</button>
+      <div class="sim-steer-wrap" title="Steering angle (-180° to +180°)">
+        <input class="sim-steer-range" id="simSteerRange" type="range" min="-180" max="180" step="5" value="0" oninput="simSteer(Number(this.value))">
+        <span id="simSteerVal" style="min-width:42px;text-align:right">0&deg;</span>
       </div>
+      <button type="button" class="sim-btn" data-sim-steer="0" onclick="simSteer(0)" title="Center steering (0°)">0&deg;</button>
+      <button type="button" class="sim-btn" data-sim-steer="r" onclick="simSteer(180)" title="Steer front wheels right (+180°)">Steer &#9654;</button>
     </div>
-    <div class="can-table-wrap">
-      <table class="can-table">
-        <thead>
-          <tr>
-            <th style="width:82px">CAN ID</th>
-            <th style="width:46px">DLC</th>
-            <th>Payload Bytes (live diff highlighted)</th>
-            <th style="width:270px">Module / Decoded Signal</th>
-            <th style="width:74px">Count</th>
-            <th style="width:74px">Age</th>
-          </tr>
-        </thead>
-        <tbody id="canTableBody"></tbody>
-      </table>
-    </div>
-  </section>
-</main>
+  </div>
+</aside>
 
 <!-- Connection Source Modal: ESP32 Wi-Fi Hub + Bluetooth OBD-II -->
 <div class="bt-modal-bg" id="btModalBg">
@@ -2126,8 +2297,15 @@ async function initCarVisual(mode) {
     btn.style.borderColor = carRenderMode === "sprites" ? "rgba(16,185,129,0.55)" : "rgba(56,189,248,0.6)";
     btn.style.color = carRenderMode === "sprites" ? "#6ee7b7" : "#7dd3fc";
   }
+  const engBtn = document.getElementById("btnEngRenderMode");
+  if (engBtn) {
+    engBtn.textContent = carRenderMode === "sprites" ? "RENDER: HD FAST" : "RENDER: 3D WEBGL";
+    engBtn.style.borderColor = carRenderMode === "sprites" ? "rgba(16,185,129,0.55)" : "rgba(56,189,248,0.6)";
+    engBtn.style.color = carRenderMode === "sprites" ? "#6ee7b7" : "#7dd3fc";
+  }
   const hint = document.querySelector(".m37-hint");
   if (hint) hint.textContent = carRenderMode === "sprites" ? "HD Studio Layers · 60 FPS Zero-Lag" : "Drag to rotate · Scroll to zoom";
+  vp.classList.toggle("mode-3d", carRenderMode === "3d");
 
   if (carRenderMode === "sprites") {
     if (typeof window.initInfinitiM37Sprites === "function") {
@@ -2150,10 +2328,25 @@ async function initCarVisual(mode) {
       m37Scene = window.initInfinitiM37Scene(vp);
     }
   }
+  const activeCamBtn = document.querySelector("#camPills .cam-pill.active[data-cam]");
+  if (m37Scene && activeCamBtn && activeCamBtn.dataset.cam !== "hero") {
+    m37Scene.setView(activeCamBtn.dataset.cam);
+  }
   if (m37Scene && lastState && lastState.metrics) {
     m37Scene.updateTelemetry(lastState.metrics);
   }
 }
+
+function syncSpriteCapabilities(caps) {
+  if (!caps || !Array.isArray(caps.angles)) return;
+  const hint = document.querySelector(".m37-hint");
+  if (hint && carRenderMode === "sprites") {
+    hint.textContent = caps.hasOrbit
+      ? "HD Studio · 60 FPS · 360° Orbit Ready"
+      : "HD Studio Layers · 60 FPS Zero-Lag";
+  }
+}
+window.addEventListener("m37:manifest", (e) => syncSpriteCapabilities(e.detail));
 
 function toggleCarRenderMode() {
   initCarVisual(carRenderMode === "sprites" ? "3d" : "sprites");
@@ -2168,8 +2361,10 @@ window.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll("#camPills .cam-pill[data-cam]").forEach(btn => {
     btn.addEventListener("click", () => {
+      const cam = btn.dataset.cam;
       document.querySelectorAll("#camPills .cam-pill[data-cam]").forEach(b => b.classList.toggle("active", b === btn));
-      if (m37Scene) m37Scene.setView(btn.dataset.cam);
+      document.querySelectorAll("#simBar .sim-btn[data-sim-cam]").forEach(b => b.classList.toggle("on", b.dataset.simCam === cam));
+      if (m37Scene) m37Scene.setView(cam);
     });
   });
 });
@@ -2229,8 +2424,10 @@ function arcPath(cx, cy, r, startDeg, endDeg) {
 }
 
 function initGauge(bgId, ticksId, maxVal, majorStep, minorDiv, labelDiv, redStart) {
-  document.getElementById(bgId).setAttribute("d", arcPath(130, 130, 98, -135, 135));
+  const bg = document.getElementById(bgId);
   const g = document.getElementById(ticksId);
+  if (!bg || !g) return;
+  bg.setAttribute("d", arcPath(130, 130, 98, -135, 135));
   g.innerHTML = "";
   const totalMinor = (maxVal / majorStep) * minorDiv;
   for (let i = 0; i <= totalMinor; i++) {
@@ -2262,14 +2459,16 @@ function initGauge(bgId, ticksId, maxVal, majorStep, minorDiv, labelDiv, redStar
   }
 }
 
-// 2012 Infiniti M37: 260 km/h Speedo + 9000 RPM Tach (7500 RPM Redline) — Detail + Drive Views
+// 2012 Infiniti M37: 260 km/h Speedo + 9000 RPM Tach (7500 RPM Redline)
 initGauge("speedBgArc", "speedTicks", 260, 20, 2, 1, null);
 initGauge("rpmBgArc", "rpmTicks", 9000, 1000, 2, 1000, 7500);
-document.getElementById("rpmRedArc").setAttribute("d", arcPath(130, 130, 98, -135 + (7500/9000)*270, 135));
+const rpmRedEl = document.getElementById("rpmRedArc");
+if (rpmRedEl) rpmRedEl.setAttribute("d", arcPath(130, 130, 98, -135 + (7500/9000)*270, 135));
 
 initGauge("drvSpeedBgArc", "drvSpeedTicks", 260, 20, 2, 1, null);
 initGauge("drvRpmBgArc", "drvRpmTicks", 9000, 1000, 2, 1000, 7500);
-document.getElementById("drvRpmRedArc").setAttribute("d", arcPath(130, 130, 98, -135 + (7500/9000)*270, 135));
+const drvRpmRedEl = document.getElementById("drvRpmRedArc");
+if (drvRpmRedEl) drvRpmRedEl.setAttribute("d", arcPath(130, 130, 98, -135 + (7500/9000)*270, 135));
 
 // Build 18-segment VQ37VHR tachometer bar for Ultra-Wide Headunit View
 (function buildHuRpmBar() {
@@ -2293,9 +2492,10 @@ function renderGauges() {
   document.getElementById("speedNeedle").setAttribute("transform", `rotate(${sDeg.toFixed(1)} 130 130)`);
   document.getElementById("speedValArc").setAttribute("d", sPath);
   const dsn = document.getElementById("drvSpeedNeedle");
-  if (dsn) {
+  const dsv = document.getElementById("drvSpeedValArc");
+  if (dsn && dsv) {
     dsn.setAttribute("transform", `rotate(${sDeg.toFixed(1)} 130 130)`);
-    document.getElementById("drvSpeedValArc").setAttribute("d", sPath);
+    dsv.setAttribute("d", sPath);
   }
 
   const rFrac = Math.max(0, Math.min(1, anim.rpm / 9000));
@@ -2304,9 +2504,10 @@ function renderGauges() {
   document.getElementById("rpmNeedle").setAttribute("transform", `rotate(${rDeg.toFixed(1)} 130 130)`);
   document.getElementById("rpmValArc").setAttribute("d", rPath);
   const drn = document.getElementById("drvRpmNeedle");
-  if (drn) {
+  const drv = document.getElementById("drvRpmValArc");
+  if (drn && drv) {
     drn.setAttribute("transform", `rotate(${rDeg.toFixed(1)} 130 130)`);
-    document.getElementById("drvRpmValArc").setAttribute("d", rPath);
+    drv.setAttribute("d", rPath);
   }
 
   // Headunit speed progress bar & 18-segment RPM bar
@@ -2336,7 +2537,9 @@ const canvas = document.getElementById("liveChart");
 const ctx = canvas.getContext("2d");
 
 function drawChart() {
+  if (!canvas || !ctx) return;
   const rect = canvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
   const dpr = window.devicePixelRatio || 1;
   if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
     canvas.width = Math.floor(rect.width * dpr);
@@ -2407,6 +2610,7 @@ function setDoorChip(chipId, label, isOpen) {
 }
 
 let lastState = null;
+let lastLiveState = null;
 let lastTableRender = 0;
 
 function renderCanTable(frames) {
@@ -2497,7 +2701,7 @@ function applyState(st) {
 
   // Lights, Brakes, Reverse & Turn Signals -> 3D Infiniti M37 Showroom + HUD
   const lt = m.lights || {};
-  const braking = !!m.brakePedal;
+  const braking = !!(m.brakePedal !== undefined ? m.brakePedal : m.brake);
 
   document.getElementById("turnLeft").classList.toggle("on", !!lt.turnLeft);
   document.getElementById("turnRight").classList.toggle("on", !!lt.turnRight);
@@ -2994,79 +3198,192 @@ function connectStream() {
   const es = new EventSource(url);
   activeEventSource = es;
   es.onmessage = (ev) => {
-    try { applyState(JSON.parse(ev.data)); } catch (e) {}
+    try {
+      const parsed = JSON.parse(ev.data);
+      lastLiveState = parsed;
+      if (!simActive) applyState(parsed);
+    } catch (e) {}
   };
   es.onerror = () => {
+    if (simActive) return;
     document.getElementById("connDot").className = "dot err";
     document.getElementById("connText").textContent = apiBase ? ("Reconnecting " + apiBase + "...") : "Stream reconnecting...";
   };
 }
-// Multi-View Switcher (DETAIL / DRIVE / HEADUNIT) — cleanly reparents single 3D WebGL viewport + steering wheel!
-let currentDashView = "detail";
-function setDashboardView(view) {
-  if (!["detail", "drive", "headunit"].includes(view)) view = "detail";
-  currentDashView = view;
-  document.body.classList.remove("view-detail", "view-drive", "view-headunit");
-  document.body.classList.add("view-" + view);
-  document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
 
-  const vp = document.getElementById("m37Viewport3D");
-  const camPills = document.getElementById("camPills");
-  const swBox = document.getElementById("steerWheelBox");
+// --- Interactive Simulator / Test Mode (Test Doors, Trunk, Lights, Mirrors, Steering & Moving Wheels Live!) ---
+let simActive = false;
+const simState = {
+  door_fl: false, door_fr: false, door_rl: false, door_rr: false, trunk: false,
+  mirrorsFolded: false,
+  drl: false, parking: false, fog: false, lowBeam: false, highBeam: false,
+  brake: false, reverse: false, turnLeft: false, turnRight: false,
+  interior: false, puddle: false,
+  slowDrive: false, drive: false, steerDeg: 0
+};
 
-  if (view === "detail") {
-    const d3d = document.getElementById("detail3dSlot");
-    if (d3d && vp) d3d.insertBefore(vp, d3d.firstChild);
-    const dCam = document.getElementById("detailCamSlot");
-    if (dCam && camPills) dCam.appendChild(camPills);
-    const dSw = document.getElementById("detailSteerSlot");
-    if (dSw && swBox) dSw.appendChild(swBox);
-  } else if (view === "drive") {
-    const dr3d = document.getElementById("drive3dSlot");
-    if (dr3d && vp) dr3d.insertBefore(vp, dr3d.firstChild);
-    const drCam = document.getElementById("driveCamTarget");
-    if (drCam && camPills) drCam.appendChild(camPills);
-    const drSw = document.getElementById("driveSteerSlot");
-    if (drSw && swBox) drSw.appendChild(swBox);
-  } else if (view === "headunit") {
-    const hu3d = document.getElementById("hu3dSlot");
-    if (hu3d && vp) hu3d.insertBefore(vp, hu3d.firstChild);
-    const huCam = document.getElementById("huCamSlot");
-    if (huCam && camPills) huCam.appendChild(camPills);
-    const huSw = document.getElementById("huSteerSlot");
-    if (huSw && swBox) huSw.appendChild(swBox);
-  }
-
-  try { localStorage.setItem("m37_dash_view", view); } catch (_) {}
-  requestAnimationFrame(() => {
-    if (m37Scene && typeof m37Scene.resizeNow === "function") m37Scene.resizeNow();
-    if (view === "detail") drawChart();
+function pushSimTelemetry() {
+  const spd = simState.drive ? 95.0 : (simState.slowDrive ? 35.0 : 0.0);
+  const rpm = simState.drive ? 2650 : (simState.slowDrive ? 1450 : 720);
+  const gear = simState.reverse ? "R" : ((simState.drive || simState.slowDrive) ? "D" : "P");
+  const moving = simState.drive || simState.slowDrive;
+  applyState({
+    ts: Date.now(), connected: true, status: "TEST SIMULATOR", mode: "turbo",
+    device: "TEST SIM", mac: "SIM", adapter: "Sprite/3D Test", protocol: "SIMULATION",
+    totalFrames: 999, fps: 60.0, rpmHz: 60.0, bodyHz: 60.0, dtcCount: 0,
+    metrics: {
+      rpm, speedKmh: spd, speedClusterKmh: spd, speedMph: spd * 0.621371,
+      odometerKm: 214874, voltage: 14.1, gear,
+      throttlePct: simState.drive ? 32.0 : (simState.slowDrive ? 16.0 : 0.0),
+      engineLoadRaw: simState.drive ? 48 : (simState.slowDrive ? 26 : 12),
+      coolantC: 90, ambientC: 21.5, steeringDeg: simState.steerDeg, steeringRate: 0,
+      brakePedal: simState.brake, brakePressure: simState.brake ? 68 : 0,
+      accelG: simState.brake ? -0.45 : (moving ? 0.12 : 0.0),
+      handbrake: !moving && !simState.reverse,
+      engineRunning: true, acOn: true, hvacOn: true, hvacBlower: 4,
+      mirrorsFolded: simState.mirrorsFolded,
+      cruiseSetKmh: simState.drive ? 100 : 0, tcsOff: false, oilWarning: false, keyPresent: true, transRpm: rpm,
+      wheels: { fl: spd, fr: spd, rl: spd, rr: spd },
+      tpms: { fl: 34.5, fr: 34.5, rl: 33.8, rr: 34.0 },
+      doors: { fl: simState.door_fl, fr: simState.door_fr, rl: simState.door_rl, rr: simState.door_rr, trunk: simState.trunk },
+      lights: {
+        drl: simState.drl,
+        parking: simState.parking || simState.lowBeam || simState.highBeam,
+        fog: simState.fog,
+        lowBeam: simState.lowBeam, highBeam: simState.highBeam,
+        turnLeft: simState.turnLeft, turnRight: simState.turnRight,
+        interior: simState.interior, puddle: simState.puddle,
+        acc: true, ign: true
+      }
+    },
+    frames: []
+  });
+  const hazardOn = simState.turnLeft && simState.turnRight;
+  document.querySelectorAll("[data-sim]").forEach(b => {
+    const k = b.dataset.sim;
+    const on = (k === "hazard") ? hazardOn : !!simState[k];
+    b.classList.remove("on", "on-amber", "on-red");
+    if (on) {
+      if (k === "brake") b.classList.add("on-red");
+      else if (k.startsWith("door_") || k === "trunk" || k === "turnLeft" || k === "turnRight" || k === "hazard") b.classList.add("on-amber");
+      else b.classList.add("on");
+    }
+  });
+  const rng = document.getElementById("simSteerRange");
+  if (rng) rng.value = String(simState.steerDeg);
+  const valEl = document.getElementById("simSteerVal");
+  if (valEl) valEl.textContent = (simState.steerDeg > 0 ? "+" : "") + simState.steerDeg + "\u00B0";
+  document.querySelectorAll("[data-sim-steer]").forEach(b => {
+    const s = b.dataset.simSteer;
+    const active = (s === "l" && simState.steerDeg < -12) || (s === "r" && simState.steerDeg > 12);
+    b.classList.toggle("on", active);
   });
 }
 
-function jumpToDiagnostics() {
-  if (currentDashView !== "detail") setDashboardView("detail");
-  setTimeout(() => {
-    const el = document.getElementById("diagSection");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  }, 60);
+function toggleSimMode(force) {
+  simActive = (typeof force === "boolean") ? force : !simActive;
+  const sheet = document.getElementById("hmiSimSheet");
+  if (sheet) {
+    sheet.classList.toggle("open", simActive);
+    sheet.setAttribute("aria-hidden", simActive ? "false" : "true");
+    document.body.classList.toggle("hmi-sim-open", simActive);
+  } else {
+    const bar = document.getElementById("simBar");
+    if (bar) bar.classList.toggle("open", simActive);
+  }
+  const btn = document.getElementById("btnSimToggle");
+  if (btn) btn.classList.toggle("active", simActive);
+  if (simActive) pushSimTelemetry();
+  else if (lastLiveState) applyState(lastLiveState);
 }
 
-// Initialize view from URL (?view=drive|headunit|detail), saved preference, or auto-detect ultra-wide head unit
-(function initDashboardView() {
-  const qp = new URLSearchParams(window.location.search).get("view");
-  let saved = "";
-  try { saved = localStorage.getItem("m37_dash_view") || ""; } catch (_) {}
-  const autoWide = (window.innerWidth / Math.max(1, window.innerHeight) >= 1.95) ? "headunit" : "detail";
-  const initial = (qp && ["detail", "drive", "headunit"].includes(qp.toLowerCase())) ? qp.toLowerCase() : (saved || autoWide);
-  setDashboardView(initial);
-})();
+function applySimToggleKey(key) {
+  simState[key] = !simState[key];
+  if (key === "reverse" && simState.reverse) { simState.drive = false; simState.slowDrive = false; }
+  if (key === "drive" && simState.drive) { simState.reverse = false; simState.slowDrive = false; }
+  if (key === "slowDrive" && simState.slowDrive) { simState.reverse = false; simState.drive = false; }
+}
+
+function simToggle(key) {
+  applySimToggleKey(key);
+  simActive = true;
+  pushSimTelemetry();
+}
+
+function simQuickToggle(key) {
+  applySimToggleKey(key);
+  simActive = true;
+  pushSimTelemetry();
+}
+
+function simToggleHazard() {
+  const next = !(simState.turnLeft && simState.turnRight);
+  simState.turnLeft = next;
+  simState.turnRight = next;
+  simActive = true;
+  pushSimTelemetry();
+}
+
+function simQuickHazard() {
+  const next = !(simState.turnLeft && simState.turnRight);
+  simState.turnLeft = next;
+  simState.turnRight = next;
+  simActive = true;
+  pushSimTelemetry();
+}
+
+function simSteer(deg) {
+  simState.steerDeg = Math.max(-180, Math.min(180, Number(deg) || 0));
+  simActive = true;
+  pushSimTelemetry();
+}
+
+function simQuickSteer(deg) {
+  const next = Math.max(-180, Math.min(180, Number(deg) || 0));
+  simState.steerDeg = (simState.steerDeg === next) ? 0 : next;
+  simActive = true;
+  pushSimTelemetry();
+}
+
+function simView(cam) {
+  document.querySelectorAll("#camPills .cam-pill[data-cam]").forEach(b => b.classList.toggle("active", b.dataset.cam === cam));
+  document.querySelectorAll("#simBar .sim-btn[data-sim-cam]").forEach(b => b.classList.toggle("on", b.dataset.simCam === cam));
+  if (m37Scene) m37Scene.setView(cam);
+}
+
+function simReset() {
+  for (const k of Object.keys(simState)) simState[k] = (k === "steerDeg") ? 0 : false;
+  pushSimTelemetry();
+}
+
+// Multi-View / HMI Carousel Switcher (delegates cleanly to window.HmiCarousel in HMI mode)
+let currentDashView = "cockpit";
+function setDashboardView(view) {
+  if (window.HmiCarousel && document.body.classList.contains("hmi-mode")) {
+    window.HmiCarousel.goTo(view, { animate: true });
+    currentDashView = window.HmiCarousel.getPage().name;
+    return;
+  }
+  currentDashView = view || "cockpit";
+}
+
+function jumpToDiagnostics() {
+  if (window.HmiCarousel && document.body.classList.contains("hmi-mode")) {
+    window.HmiCarousel.goTo(2, { animate: true });
+    setTimeout(() => {
+      const el = document.getElementById("diagSection");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
+    return;
+  }
+}
 
 connectStream();
 window.addEventListener("resize", () => {
-  if (currentDashView === "detail") drawChart();
+  if (document.body.getAttribute("data-hmi-page") === "3") drawChart();
   if (m37Scene && typeof m37Scene.resizeNow === "function") m37Scene.resizeNow();
 });
 </script>
+<script src="/assets/headunit_swipe.js"></script>
 </body>
 </html>

@@ -38,11 +38,21 @@ echo "  Platform    : $(basename "$(dirname "$ANDROID_JAR")")"
 java -version
 javac -version
 
-# Always keep Android assets synced with root index.html & assets/*
-mkdir -p "$APP_DIR/assets"
+# Always keep Android assets cleanly synced with root index.html & runtime assets (no stale sprites/oldSprites!)
+rm -rf "$APP_DIR/assets/sprites" "$APP_DIR/assets/oldSprites"
+mkdir -p "$APP_DIR/assets/sprites"
 cp "$ROOT_DIR/index.html" "$APP_DIR/assets/index.html"
-if [ -d "$ROOT_DIR/assets" ]; then
-  cp -rf "$ROOT_DIR/assets/"* "$APP_DIR/assets/"
+for f in m37_sprites.js m37_3d.js headunit_theme.css headunit_swipe.js three.min.js GLTFLoader.js m37_steering_wheel.png infiniti_m37_y51.glb; do
+  if [ -f "$ROOT_DIR/assets/$f" ]; then
+    cp -f "$ROOT_DIR/assets/$f" "$APP_DIR/assets/$f"
+  fi
+done
+if [ -d "$ROOT_DIR/assets/sprites" ]; then
+  shopt -s nullglob
+  for sp in "$ROOT_DIR/assets/sprites/"*.webp "$ROOT_DIR/assets/sprites/"*.png "$ROOT_DIR/assets/sprites/manifest.json"; do
+    cp -f "$sp" "$APP_DIR/assets/sprites/"
+  done
+  shopt -u nullglob
 fi
 
 rm -rf "$BUILD_DIR"

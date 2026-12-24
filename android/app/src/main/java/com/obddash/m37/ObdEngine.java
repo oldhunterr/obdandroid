@@ -1313,17 +1313,26 @@ public class ObdEngine {
                         byte[] buf = new byte[16384];
                         int n;
                         while ((n = ais.read(buf)) > 0) bos.write(buf, 0, n);
-                        String mime = fname.endsWith(".js") ? "application/javascript; charset=utf-8"
-                                    : fname.endsWith(".png") ? "image/png"
-                                    : fname.endsWith(".webp") ? "image/webp"
-                                    : fname.endsWith(".jpg") ? "image/jpeg"
-                                    : fname.endsWith(".glb") ? "model/gltf-binary"
+                        String low = fname.toLowerCase(Locale.US);
+                        String mime = low.endsWith(".js") ? "application/javascript; charset=utf-8"
+                                    : low.endsWith(".json") ? "application/json; charset=utf-8"
+                                    : low.endsWith(".css") ? "text/css; charset=utf-8"
+                                    : low.endsWith(".png") ? "image/png"
+                                    : low.endsWith(".webp") ? "image/webp"
+                                    : (low.endsWith(".jpg") || low.endsWith(".jpeg")) ? "image/jpeg"
+                                    : low.endsWith(".svg") ? "image/svg+xml"
+                                    : low.endsWith(".glb") ? "model/gltf-binary"
                                     : "application/octet-stream";
-                        sendResp(os, "200 OK", mime, bos.toByteArray());
+                        boolean cacheable = low.endsWith(".webp") || low.endsWith(".png")
+                                         || low.endsWith(".jpg") || low.endsWith(".jpeg")
+                                         || low.endsWith(".svg") || low.endsWith(".glb");
+                        sendResp(os, "200 OK", mime, bos.toByteArray(), cacheable ? "public, max-age=86400" : "no-cache");
                     } catch (IOException ex) {
                         sendResp(os, "404 Not Found", "text/plain", "Asset not found".getBytes(StandardCharsets.UTF_8));
                     }
                 }
+            } else if ("/favicon.ico".equals(path)) {
+                sendResp(os, "204 No Content", "image/x-icon", new byte[0], "public, max-age=86400");
             } else if ("/".equals(path) || "/index.html".equals(path)) {
                 sendResp(os, "200 OK", "text/html; charset=utf-8", cachedIndexHtml);
             } else {
@@ -1336,8 +1345,12 @@ public class ObdEngine {
     }
 
     private static void sendResp(OutputStream os, String status, String ct, byte[] body) throws IOException {
+        sendResp(os, status, ct, body, "no-cache");
+    }
+
+    private static void sendResp(OutputStream os, String status, String ct, byte[] body, String cacheControl) throws IOException {
         String hdr = "HTTP/1.1 " + status + "\r\nContent-Type: " + ct + "\r\nContent-Length: " + body.length +
-                     "\r\nCache-Control: no-cache\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";
+                     "\r\nCache-Control: " + cacheControl + "\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";
         os.write(hdr.getBytes(StandardCharsets.US_ASCII));
         os.write(body);
         os.flush();

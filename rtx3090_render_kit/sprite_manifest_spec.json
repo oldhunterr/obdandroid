@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 2,
+  "generator": "render_m37_rtx3090.py",
+  "targetGpu": "NVIDIA GeForce RTX 3090 (24 GB VRAM, Cycles OptiX / CUDA)",
+  "blenderCompatibility": "4.2 LTS - 5.3+",
+  "resolution": [1920, 1080],
+  "defaultFormat": "webp",
+  "transparentBase": true,
+  "alphaLightsDefault": false,
+  "notes": {
+    "transparentBackground": "All base, steer, wheel, door, trunk, mirror, and orbit sprites render with film_transparent=True + Cycles is_shadow_catcher=True floor (natural transparent contact shadow, zero dark rectangular box).",
+    "lightPasses": "All light sprites render on pure #000000 with 5.5% smooth edge-fade vignette to exact 0.0 for seamless mix-blend-mode: screen (or pass --alpha-lights for RGBA normal-blended glow sprites).",
+    "steerAliases": "In extended/full presets, *_steer_l.webp and *_steer_r.webp are copied directly from *_steer_l2.webp and *_steer_r2.webp (0 extra render time) for 100% backward compatibility.",
+    "wheelRig": "All 4 wheels are auto-centered and separated into rotating WheelSpin_FL/FR/RL/RR (tire+alloy+rotor) and stationary Mat_AkebonoCaliper; front wheels nest inside SteerPivot_FL/FR."
+  },
+  "presets": {
+    "core": {
+      "description": "1:1 transparent-background Cycles upgrade of the 4 core angles (73 sprites). Drop-in replacement for the EEVEE pack.",
+      "totalFiles": 73,
+      "uniqueGpuRenders": 73,
+      "estRtx3090OptixMinutes": 3.5,
+      "estWebpBundleMB": 3.0,
+      "angles": {
+        "hero": {
+          "count": 18,
+          "base": "hero_base.webp",
+          "steer": ["hero_steer_l.webp", "hero_steer_r.webp"],
+          "doors": [
+            "hero_door_fl.webp", "hero_door_fr.webp", "hero_door_rl.webp", "hero_door_rr.webp",
+            "hero_door_fl_rl.webp", "hero_door_fr_rr.webp", "hero_trunk.webp"
+          ],
+          "lights": [
+            "hero_parking.webp", "hero_lowbeam.webp", "hero_highbeam.webp", "hero_brake.webp",
+            "hero_turn_l.webp", "hero_turn_l_door.webp", "hero_turn_r.webp", "hero_turn_r_door.webp"
+          ]
+        },
+        "front": {
+          "count": 16,
+          "base": "front_base.webp",
+          "steer": ["front_steer_l.webp", "front_steer_r.webp"],
+          "doors": [
+            "front_door_fl.webp", "front_door_fr.webp", "front_door_rl.webp", "front_door_rr.webp",
+            "front_door_fl_rl.webp", "front_door_fr_rr.webp"
+          ],
+          "lights": [
+            "front_parking.webp", "front_lowbeam.webp", "front_highbeam.webp",
+            "front_turn_l.webp", "front_turn_l_door.webp", "front_turn_r.webp", "front_turn_r_door.webp"
+          ]
+        },
+        "rear": {
+          "count": 19,
+          "base": "rear_base.webp",
+          "steer": ["rear_steer_l.webp", "rear_steer_r.webp"],
+          "doors": [
+            "rear_door_fl.webp", "rear_door_fr.webp", "rear_door_rl.webp", "rear_door_rr.webp",
+            "rear_door_fl_rl.webp", "rear_door_fr_rr.webp", "rear_trunk.webp"
+          ],
+          "lights": [
+            "rear_parking.webp", "rear_parking_trunk.webp", "rear_brake.webp", "rear_brake_trunk.webp",
+            "rear_reverse.webp", "rear_reverse_trunk.webp", "rear_turn_l.webp", "rear_turn_l_door.webp",
+            "rear_turn_r.webp"
+          ]
+        },
+        "top": {
+          "count": 20,
+          "base": "top_base.webp",
+          "steer": ["top_steer_l.webp", "top_steer_r.webp"],
+          "doors": [
+            "top_door_fl.webp", "top_door_fr.webp", "top_door_rl.webp", "top_door_rr.webp", "top_trunk.webp"
+          ],
+          "lights": [
+            "top_parking.webp", "top_parking_trunk.webp", "top_lowbeam.webp", "top_highbeam.webp",
+            "top_brake.webp", "top_brake_trunk.webp", "top_reverse.webp", "top_reverse_trunk.webp",
+            "top_turn_l.webp", "top_turn_l_door.webp", "top_turn_r.webp", "top_turn_r_door.webp"
+          ]
+        }
+      },
+      "orbit": []
+    },
+    "extended": {
+      "description": "4 core angles + multi-angle steering (l2/l1/r1/r2), 6 rolling wheel frames, Cycles motion-blur wheel spin (slow/fast + steer_spin), power-folding mirrors, and all new lights (DRL, fog, interior dome, puddle lamps, hero reverse, rear turn_r_door, turn_*_trunk).",
+      "totalFiles": 168,
+      "uniqueGpuRenders": 160,
+      "estRtx3090OptixMinutes": 7.5,
+      "estWebpBundleMB": 6.8,
+      "perAngleWheelAndMirrorLayers": {
+        "steer": [
+          "{angle}_steer_l2.webp", "{angle}_steer_l1.webp", "{angle}_steer_r1.webp", "{angle}_steer_r2.webp",
+          "{angle}_steer_l.webp", "{angle}_steer_r.webp"
+        ],
+        "wheels_roll": [
+          "{angle}_wheel_roll_0.webp", "{angle}_wheel_roll_1.webp", "{angle}_wheel_roll_2.webp",
+          "{angle}_wheel_roll_3.webp", "{angle}_wheel_roll_4.webp", "{angle}_wheel_roll_5.webp"
+        ],
+        "wheels_spin": ["{angle}_wheel_spin_slow.webp", "{angle}_wheel_spin_fast.webp"],
+        "steer_spin": [
+          "{angle}_steer_l2_spin.webp", "{angle}_steer_l1_spin.webp",
+          "{angle}_steer_r1_spin.webp", "{angle}_steer_r2_spin.webp"
+        ],
+        "mirrors": ["{angle}_mirrors_folded.webp"]
+      },
+      "angles": {
+        "hero": {
+          "count": 44,
+          "extraLights": [
+            "hero_drl.webp", "hero_fog.webp", "hero_reverse.webp", "hero_reverse_trunk.webp",
+            "hero_turn_l_trunk.webp", "hero_turn_r_trunk.webp", "hero_interior.webp",
+            "hero_puddle_l.webp", "hero_puddle_r.webp"
+          ]
+        },
+        "front": {
+          "count": 38,
+          "extraLights": [
+            "front_drl.webp", "front_fog.webp", "front_interior.webp",
+            "front_puddle_l.webp", "front_puddle_r.webp"
+          ]
+        },
+        "rear": {
+          "count": 42,
+          "extraLights": [
+            "rear_turn_r_door.webp", "rear_turn_l_trunk.webp", "rear_turn_r_trunk.webp",
+            "rear_interior.webp", "rear_puddle_l.webp", "rear_puddle_r.webp"
+          ]
+        },
+        "top": {
+          "count": 44,
+          "extraLights": [
+            "top_drl.webp", "top_fog.webp", "top_turn_l_trunk.webp", "top_turn_r_trunk.webp",
+            "top_interior.webp", "top_puddle_l.webp", "top_puddle_r.webp"
+          ]
+        }
+      },
+      "orbit": []
+    },
+    "full": {
+      "description": "Complete showcase pack: everything in extended + driver/passenger side profile angles (side_l, side_r) + 36-frame transparent 360-degree turntable orbit (orbit_00..35.webp).",
+      "totalFiles": 280,
+      "uniqueGpuRenders": 268,
+      "estRtx3090OptixMinutes": 12.0,
+      "estWebpBundleMB": 11.5,
+      "includesPreset": "extended",
+      "addedAngles": {
+        "side_l": {
+          "count": 38,
+          "base": "side_l_base.webp",
+          "doors": ["side_l_door_fl.webp", "side_l_door_rl.webp", "side_l_door_fl_rl.webp", "side_l_trunk.webp"],
+          "lights": [
+            "side_l_drl.webp", "side_l_parking.webp", "side_l_fog.webp", "side_l_lowbeam.webp", "side_l_highbeam.webp",
+            "side_l_brake.webp", "side_l_brake_trunk.webp", "side_l_reverse.webp", "side_l_reverse_trunk.webp",
+            "side_l_turn_l.webp", "side_l_turn_l_door.webp", "side_l_turn_l_trunk.webp",
+            "side_l_interior.webp", "side_l_puddle_l.webp"
+          ]
+        },
+        "side_r": {
+          "count": 38,
+          "base": "side_r_base.webp",
+          "doors": ["side_r_door_fr.webp", "side_r_door_rr.webp", "side_r_door_fr_rr.webp", "side_r_trunk.webp"],
+          "lights": [
+            "side_r_drl.webp", "side_r_parking.webp", "side_r_fog.webp", "side_r_lowbeam.webp", "side_r_highbeam.webp",
+            "side_r_brake.webp", "side_r_brake_trunk.webp", "side_r_reverse.webp", "side_r_reverse_trunk.webp",
+            "side_r_turn_r.webp", "side_r_turn_r_door.webp", "side_r_turn_r_trunk.webp",
+            "side_r_interior.webp", "side_r_puddle_r.webp"
+          ]
+        }
+      },
+      "orbit": {
+        "count": 36,
+        "stepDeg": 10.0,
+        "pattern": "orbit_{00..35}.webp"
+      }
+    }
+  }
+}

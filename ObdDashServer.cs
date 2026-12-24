@@ -1488,22 +1488,37 @@ class ObdDashServer {
 
             if (path.StartsWith("/assets/")) {
                 string rel = path.Substring("/assets/".Length).Replace('/', Path.DirectorySeparatorChar);
-                if (rel.Contains("..") || rel.StartsWith("\\")) {
+                if (rel.Contains("..") || rel.StartsWith("\\") || Path.IsPathRooted(rel)) {
                     SendHttpResponse(ns, "403 Forbidden", "text/plain", Encoding.UTF8.GetBytes("Forbidden"));
                 } else {
                     string assetPath = Path.Combine(Path.Combine(_baseDir, "assets"), rel);
                     if (File.Exists(assetPath)) {
                         string mime = rel.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ? "application/javascript; charset=utf-8"
+                                    : rel.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? "application/json; charset=utf-8"
+                                    : rel.EndsWith(".css", StringComparison.OrdinalIgnoreCase) ? "text/css; charset=utf-8"
                                     : rel.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png"
                                     : rel.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) ? "image/webp"
-                                    : rel.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ? "image/jpeg"
+                                    : (rel.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || rel.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)) ? "image/jpeg"
+                                    : rel.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ? "image/svg+xml"
                                     : rel.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ? "model/gltf-binary"
                                     : "application/octet-stream";
-                        SendHttpResponse(ns, "200 OK", mime, File.ReadAllBytes(assetPath));
+                        bool cacheable = rel.EndsWith(".webp", StringComparison.OrdinalIgnoreCase)
+                                      || rel.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                                      || rel.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+                                      || rel.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+                                      || rel.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
+                                      || rel.EndsWith(".glb", StringComparison.OrdinalIgnoreCase);
+                        SendHttpResponse(ns, "200 OK", mime, File.ReadAllBytes(assetPath), cacheable ? "public, max-age=86400" : "no-cache");
                     } else {
                         SendHttpResponse(ns, "404 Not Found", "text/plain", Encoding.UTF8.GetBytes("Asset not found"));
                     }
                 }
+                client.Close();
+                return;
+            }
+
+            if (path == "/favicon.ico") {
+                SendHttpResponse(ns, "204 No Content", "image/x-icon", new byte[0], "public, max-age=86400");
                 client.Close();
                 return;
             }
@@ -1526,11 +1541,11 @@ class ObdDashServer {
         }
     }
 
-    private static void SendHttpResponse(NetworkStream ns, string status, string contentType, byte[] body) {
+    private static void SendHttpResponse(NetworkStream ns, string status, string contentType, byte[] body, string cacheControl = "no-cache") {
         string hdr = "HTTP/1.1 " + status + "\r\n" +
                      "Content-Type: " + contentType + "\r\n" +
                      "Content-Length: " + body.Length + "\r\n" +
-                     "Cache-Control: no-cache\r\n" +
+                     "Cache-Control: " + cacheControl + "\r\n" +
                      "Access-Control-Allow-Origin: *\r\n" +
                      "Connection: close\r\n\r\n";
         byte[] hdrBytes = Encoding.ASCII.GetBytes(hdr);

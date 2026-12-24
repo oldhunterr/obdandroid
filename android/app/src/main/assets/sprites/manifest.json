@@ -1,0 +1,475 @@
+{
+  "version": 2,
+  "preset": "full",
+  "format": "webp",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "transparentBase": true,
+  "alphaLights": false,
+  "angles": {
+    "hero": {
+      "base": "hero_base.webp",
+      "steerZ": 6,
+      "wheelZ": 6,
+      "steer": {
+        "l2": "hero_steer_l2.webp",
+        "l1": "hero_steer_l1.webp",
+        "r1": "hero_steer_r1.webp",
+        "r2": "hero_steer_r2.webp",
+        "l": "hero_steer_l.webp",
+        "r": "hero_steer_r.webp",
+        "l2_spin": "hero_steer_l2_spin.webp",
+        "l1_spin": "hero_steer_l1_spin.webp",
+        "r1_spin": "hero_steer_r1_spin.webp",
+        "r2_spin": "hero_steer_r2_spin.webp"
+      },
+      "wheels": {
+        "roll": [
+          "hero_wheel_roll_0.webp",
+          "hero_wheel_roll_1.webp",
+          "hero_wheel_roll_2.webp",
+          "hero_wheel_roll_3.webp",
+          "hero_wheel_roll_4.webp",
+          "hero_wheel_roll_5.webp"
+        ],
+        "spin_slow": "hero_wheel_spin_slow.webp",
+        "spin_fast": "hero_wheel_spin_fast.webp"
+      },
+      "mirrors": {
+        "folded": "hero_mirrors_folded.webp"
+      },
+      "doors": {
+        "fl": {
+          "file": "hero_door_fl.webp",
+          "z": 5
+        },
+        "fr": {
+          "file": "hero_door_fr.webp",
+          "z": 3
+        },
+        "rl": {
+          "file": "hero_door_rl.webp",
+          "z": 4
+        },
+        "rr": {
+          "file": "hero_door_rr.webp",
+          "z": 3
+        },
+        "fl_rl": {
+          "file": "hero_door_fl_rl.webp",
+          "z": 5
+        },
+        "fr_rr": {
+          "file": "hero_door_fr_rr.webp",
+          "z": 3
+        },
+        "trunk": {
+          "file": "hero_trunk.webp",
+          "z": 2
+        }
+      },
+      "lights": {
+        "parking": "hero_parking.webp",
+        "lowbeam": "hero_lowbeam.webp",
+        "highbeam": "hero_highbeam.webp",
+        "brake": "hero_brake.webp",
+        "turn_l": "hero_turn_l.webp",
+        "turn_l_door": "hero_turn_l_door.webp",
+        "turn_r": "hero_turn_r.webp",
+        "turn_r_door": "hero_turn_r_door.webp",
+        "drl": "hero_drl.webp",
+        "fog": "hero_fog.webp",
+        "reverse": "hero_reverse.webp",
+        "reverse_trunk": "hero_reverse_trunk.webp",
+        "turn_l_trunk": "hero_turn_l_trunk.webp",
+        "turn_r_trunk": "hero_turn_r_trunk.webp",
+        "interior": "hero_interior.webp",
+        "puddle_l": "hero_puddle_l.webp",
+        "puddle_r": "hero_puddle_r.webp"
+      }
+    },
+    "front": {
+      "base": "front_base.webp",
+      "steerZ": 5,
+      "wheelZ": 5,
+      "steer": {
+        "l2": "front_steer_l2.webp",
+        "l1": "front_steer_l1.webp",
+        "r1": "front_steer_r1.webp",
+        "r2": "front_steer_r2.webp",
+        "l": "front_steer_l.webp",
+        "r": "front_steer_r.webp",
+        "l2_spin": "front_steer_l2_spin.webp",
+        "l1_spin": "front_steer_l1_spin.webp",
+        "r1_spin": "front_steer_r1_spin.webp",
+        "r2_spin": "front_steer_r2_spin.webp"
+      },
+      "wheels": {
+        "roll": [
+          "front_wheel_roll_0.webp",
+          "front_wheel_roll_1.webp",
+          "front_wheel_roll_2.webp",
+          "front_wheel_roll_3.webp",
+          "front_wheel_roll_4.webp",
+          "front_wheel_roll_5.webp"
+        ],
+        "spin_slow": "front_wheel_spin_slow.webp",
+        "spin_fast": "front_wheel_spin_fast.webp"
+      },
+      "mirrors": {
+        "folded": "front_mirrors_folded.webp"
+      },
+      "doors": {
+        "fl": {
+          "file": "front_door_fl.webp",
+          "z": 4
+        },
+        "fr": {
+          "file": "front_door_fr.webp",
+          "z": 3
+        },
+        "rl": {
+          "file": "front_door_rl.webp",
+          "z": 2
+        },
+        "rr": {
+          "file": "front_door_rr.webp",
+          "z": 2
+        },
+        "fl_rl": {
+          "file": "front_door_fl_rl.webp",
+          "z": 4
+        },
+        "fr_rr": {
+          "file": "front_door_fr_rr.webp",
+          "z": 3
+        }
+      },
+      "lights": {
+        "parking": "front_parking.webp",
+        "lowbeam": "front_lowbeam.webp",
+        "highbeam": "front_highbeam.webp",
+        "turn_l": "front_turn_l.webp",
+        "turn_l_door": "front_turn_l_door.webp",
+        "turn_r": "front_turn_r.webp",
+        "turn_r_door": "front_turn_r_door.webp",
+        "drl": "front_drl.webp",
+        "fog": "front_fog.webp",
+        "interior": "front_interior.webp",
+        "puddle_l": "front_puddle_l.webp",
+        "puddle_r": "front_puddle_r.webp"
+      }
+    },
+    "rear": {
+      "base": "rear_base.webp",
+      "steerZ": 2,
+      "wheelZ": 2,
+      "steer": {
+        "l2": "rear_steer_l2.webp",
+        "l1": "rear_steer_l1.webp",
+        "r1": "rear_steer_r1.webp",
+        "r2": "rear_steer_r2.webp",
+        "l": "rear_steer_l.webp",
+        "r": "rear_steer_r.webp",
+        "l2_spin": "rear_steer_l2_spin.webp",
+        "l1_spin": "rear_steer_l1_spin.webp",
+        "r1_spin": "rear_steer_r1_spin.webp",
+        "r2_spin": "rear_steer_r2_spin.webp"
+      },
+      "wheels": {
+        "roll": [
+          "rear_wheel_roll_0.webp",
+          "rear_wheel_roll_1.webp",
+          "rear_wheel_roll_2.webp",
+          "rear_wheel_roll_3.webp",
+          "rear_wheel_roll_4.webp",
+          "rear_wheel_roll_5.webp"
+        ],
+        "spin_slow": "rear_wheel_spin_slow.webp",
+        "spin_fast": "rear_wheel_spin_fast.webp"
+      },
+      "mirrors": {
+        "folded": "rear_mirrors_folded.webp"
+      },
+      "doors": {
+        "fl": {
+          "file": "rear_door_fl.webp",
+          "z": 4
+        },
+        "fr": {
+          "file": "rear_door_fr.webp",
+          "z": 3
+        },
+        "rl": {
+          "file": "rear_door_rl.webp",
+          "z": 5
+        },
+        "rr": {
+          "file": "rear_door_rr.webp",
+          "z": 3
+        },
+        "fl_rl": {
+          "file": "rear_door_fl_rl.webp",
+          "z": 5
+        },
+        "fr_rr": {
+          "file": "rear_door_fr_rr.webp",
+          "z": 3
+        },
+        "trunk": {
+          "file": "rear_trunk.webp",
+          "z": 6
+        }
+      },
+      "lights": {
+        "parking": "rear_parking.webp",
+        "parking_trunk": "rear_parking_trunk.webp",
+        "brake": "rear_brake.webp",
+        "brake_trunk": "rear_brake_trunk.webp",
+        "reverse": "rear_reverse.webp",
+        "reverse_trunk": "rear_reverse_trunk.webp",
+        "turn_l": "rear_turn_l.webp",
+        "turn_l_door": "rear_turn_l_door.webp",
+        "turn_r": "rear_turn_r.webp",
+        "turn_r_door": "rear_turn_r_door.webp",
+        "turn_l_trunk": "rear_turn_l_trunk.webp",
+        "turn_r_trunk": "rear_turn_r_trunk.webp",
+        "interior": "rear_interior.webp",
+        "puddle_l": "rear_puddle_l.webp",
+        "puddle_r": "rear_puddle_r.webp"
+      }
+    },
+    "top": {
+      "base": "top_base.webp",
+      "steerZ": 2,
+      "wheelZ": 2,
+      "steer": {
+        "l2": "top_steer_l2.webp",
+        "l1": "top_steer_l1.webp",
+        "r1": "top_steer_r1.webp",
+        "r2": "top_steer_r2.webp",
+        "l": "top_steer_l.webp",
+        "r": "top_steer_r.webp"
+      },
+      "wheels": {},
+      "mirrors": {
+        "folded": "top_mirrors_folded.webp"
+      },
+      "doors": {
+        "fl": {
+          "file": "top_door_fl.webp",
+          "z": 3
+        },
+        "fr": {
+          "file": "top_door_fr.webp",
+          "z": 3
+        },
+        "rl": {
+          "file": "top_door_rl.webp",
+          "z": 3
+        },
+        "rr": {
+          "file": "top_door_rr.webp",
+          "z": 3
+        },
+        "trunk": {
+          "file": "top_trunk.webp",
+          "z": 4
+        }
+      },
+      "lights": {
+        "parking": "top_parking.webp",
+        "parking_trunk": "top_parking_trunk.webp",
+        "lowbeam": "top_lowbeam.webp",
+        "highbeam": "top_highbeam.webp",
+        "brake": "top_brake.webp",
+        "brake_trunk": "top_brake_trunk.webp",
+        "reverse": "top_reverse.webp",
+        "reverse_trunk": "top_reverse_trunk.webp",
+        "turn_l": "top_turn_l.webp",
+        "turn_l_door": "top_turn_l_door.webp",
+        "turn_r": "top_turn_r.webp",
+        "turn_r_door": "top_turn_r_door.webp",
+        "drl": "top_drl.webp",
+        "fog": "top_fog.webp",
+        "turn_l_trunk": "top_turn_l_trunk.webp",
+        "turn_r_trunk": "top_turn_r_trunk.webp",
+        "interior": "top_interior.webp",
+        "puddle_l": "top_puddle_l.webp",
+        "puddle_r": "top_puddle_r.webp"
+      }
+    },
+    "side_l": {
+      "base": "side_l_base.webp",
+      "steerZ": 6,
+      "wheelZ": 6,
+      "steer": {
+        "l2": "side_l_steer_l2.webp",
+        "l1": "side_l_steer_l1.webp",
+        "r1": "side_l_steer_r1.webp",
+        "r2": "side_l_steer_r2.webp",
+        "l": "side_l_steer_l.webp",
+        "r": "side_l_steer_r.webp",
+        "l2_spin": "side_l_steer_l2_spin.webp",
+        "l1_spin": "side_l_steer_l1_spin.webp",
+        "r1_spin": "side_l_steer_r1_spin.webp",
+        "r2_spin": "side_l_steer_r2_spin.webp"
+      },
+      "wheels": {
+        "roll": [
+          "side_l_wheel_roll_0.webp",
+          "side_l_wheel_roll_1.webp",
+          "side_l_wheel_roll_2.webp",
+          "side_l_wheel_roll_3.webp",
+          "side_l_wheel_roll_4.webp",
+          "side_l_wheel_roll_5.webp"
+        ],
+        "spin_slow": "side_l_wheel_spin_slow.webp",
+        "spin_fast": "side_l_wheel_spin_fast.webp"
+      },
+      "mirrors": {
+        "folded": "side_l_mirrors_folded.webp"
+      },
+      "doors": {
+        "fl": {
+          "file": "side_l_door_fl.webp",
+          "z": 5
+        },
+        "rl": {
+          "file": "side_l_door_rl.webp",
+          "z": 4
+        },
+        "fl_rl": {
+          "file": "side_l_door_fl_rl.webp",
+          "z": 5
+        },
+        "trunk": {
+          "file": "side_l_trunk.webp",
+          "z": 2
+        }
+      },
+      "lights": {
+        "drl": "side_l_drl.webp",
+        "parking": "side_l_parking.webp",
+        "fog": "side_l_fog.webp",
+        "lowbeam": "side_l_lowbeam.webp",
+        "highbeam": "side_l_highbeam.webp",
+        "brake": "side_l_brake.webp",
+        "brake_trunk": "side_l_brake_trunk.webp",
+        "reverse": "side_l_reverse.webp",
+        "reverse_trunk": "side_l_reverse_trunk.webp",
+        "turn_l": "side_l_turn_l.webp",
+        "turn_l_door": "side_l_turn_l_door.webp",
+        "turn_l_trunk": "side_l_turn_l_trunk.webp",
+        "interior": "side_l_interior.webp",
+        "puddle_l": "side_l_puddle_l.webp"
+      }
+    },
+    "side_r": {
+      "base": "side_r_base.webp",
+      "steerZ": 6,
+      "wheelZ": 6,
+      "steer": {
+        "l2": "side_r_steer_l2.webp",
+        "l1": "side_r_steer_l1.webp",
+        "r1": "side_r_steer_r1.webp",
+        "r2": "side_r_steer_r2.webp",
+        "l": "side_r_steer_l.webp",
+        "r": "side_r_steer_r.webp",
+        "l2_spin": "side_r_steer_l2_spin.webp",
+        "l1_spin": "side_r_steer_l1_spin.webp",
+        "r1_spin": "side_r_steer_r1_spin.webp",
+        "r2_spin": "side_r_steer_r2_spin.webp"
+      },
+      "wheels": {
+        "roll": [
+          "side_r_wheel_roll_0.webp",
+          "side_r_wheel_roll_1.webp",
+          "side_r_wheel_roll_2.webp",
+          "side_r_wheel_roll_3.webp",
+          "side_r_wheel_roll_4.webp",
+          "side_r_wheel_roll_5.webp"
+        ],
+        "spin_slow": "side_r_wheel_spin_slow.webp",
+        "spin_fast": "side_r_wheel_spin_fast.webp"
+      },
+      "mirrors": {
+        "folded": "side_r_mirrors_folded.webp"
+      },
+      "doors": {
+        "fr": {
+          "file": "side_r_door_fr.webp",
+          "z": 5
+        },
+        "rr": {
+          "file": "side_r_door_rr.webp",
+          "z": 4
+        },
+        "fr_rr": {
+          "file": "side_r_door_fr_rr.webp",
+          "z": 5
+        },
+        "trunk": {
+          "file": "side_r_trunk.webp",
+          "z": 2
+        }
+      },
+      "lights": {
+        "drl": "side_r_drl.webp",
+        "parking": "side_r_parking.webp",
+        "fog": "side_r_fog.webp",
+        "lowbeam": "side_r_lowbeam.webp",
+        "highbeam": "side_r_highbeam.webp",
+        "brake": "side_r_brake.webp",
+        "brake_trunk": "side_r_brake_trunk.webp",
+        "reverse": "side_r_reverse.webp",
+        "reverse_trunk": "side_r_reverse_trunk.webp",
+        "turn_r": "side_r_turn_r.webp",
+        "turn_r_door": "side_r_turn_r_door.webp",
+        "turn_r_trunk": "side_r_turn_r_trunk.webp",
+        "interior": "side_r_interior.webp",
+        "puddle_r": "side_r_puddle_r.webp"
+      }
+    }
+  },
+  "orbit": [
+    "orbit_00.webp",
+    "orbit_01.webp",
+    "orbit_02.webp",
+    "orbit_03.webp",
+    "orbit_04.webp",
+    "orbit_05.webp",
+    "orbit_06.webp",
+    "orbit_07.webp",
+    "orbit_08.webp",
+    "orbit_09.webp",
+    "orbit_10.webp",
+    "orbit_11.webp",
+    "orbit_12.webp",
+    "orbit_13.webp",
+    "orbit_14.webp",
+    "orbit_15.webp",
+    "orbit_16.webp",
+    "orbit_17.webp",
+    "orbit_18.webp",
+    "orbit_19.webp",
+    "orbit_20.webp",
+    "orbit_21.webp",
+    "orbit_22.webp",
+    "orbit_23.webp",
+    "orbit_24.webp",
+    "orbit_25.webp",
+    "orbit_26.webp",
+    "orbit_27.webp",
+    "orbit_28.webp",
+    "orbit_29.webp",
+    "orbit_30.webp",
+    "orbit_31.webp",
+    "orbit_32.webp",
+    "orbit_33.webp",
+    "orbit_34.webp",
+    "orbit_35.webp"
+  ]
+}

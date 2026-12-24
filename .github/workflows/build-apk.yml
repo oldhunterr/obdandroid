@@ -45,10 +45,10 @@ jobs:
           tag_name: latest
           name: Infiniti M37 OBD Dash (Latest APK)
           body: |
-            **v2.1.0 — Ultra-Fast 60 FPS Layered Studio Sprites (Zero WebGL Lag on Head Units!)**
-            - **Zero-WebGL `HD FAST` default mode:** 31 pre-rendered Blender 5.3 Obsidian Black studio sprite layers (`3/4 Studio`, `Top-Down`, `Rear Brakes` × all 4 doors, trunk, low/high beams, 3D ruby brakes, reverse & blinking turn signals) — **~1 MB total, instant 60 FPS on any Android head unit**!
-            - Lazy-loaded optional **`3D WEBGL`** toggle (never touches WebGL/GLB unless tapped)
-            - Reusable Blender sprite generator script included (`blender/render_car_sprites.py` + `blender/generate_sprites.ps1`)
-            - Actual 2012 Infiniti M37 OEM steering wheel (fixed rotation), `DETAIL` / `DRIVE` / `HEADUNIT` views, and **ESP32 Wi-Fi Hub (`192.168.4.1`) + Home Assistant Sync**
+            **v2.3.0 — Swipeable Touch Head-Unit HMI + 268 Transparent Full HD Sprites, Moving Wheels & 360° Orbit**
+            - **Redesigned Android Head-Unit Touch HMI:** 4 swipeable pages (`Cockpit`, `Controls`, `Vitals & DTC`, `Engineer`) with a huge centered transparent Infiniti M37 hero image, large `>= 48px` touch targets, bottom swipe navigation dock, and slide-up interactive `TEST SIM` touch drawer.
+            - **268 Transparent Full HD (`1920x1080`) 60 FPS Studio Sprites (8.74 MB):** True transparent backgrounds with soft contact shadows (zero dark box), 6 bumper-to-bumper angles (`3/4`, `Front`, `Rear`, `Top`, `Side L`, `Side R`), **36-frame interactive 360° Orbit**, multi-angle steering (`±10°`/`±20°`), 6-frame rolling wheels & radial motion-blur spinning wheels, power-folded mirrors, DRL/Fog/Xenon Low/High beams, trunk-lifted brake/reverse lights, door-open mirror blinkers, warm cabin interior glow, and under-door puddle lights.
+            - **Zero-WebGL `HD FAST` default** (lazy-loaded optional `3D WEBGL` toggle in Engineer page) + portable **RTX 3090 / Intel GPU Render Kit** (`rtx3090_render_kit/`).
+            - Actual 2012 Infiniti M37 OEM steering wheel, 12-ECU Fault Scanner, verified Y51 CONSULT Active Tests, and **ESP32 Wi-Fi Hub (`192.168.4.1`) + Home Assistant Sync**.
           files: InfinitiM37-ObdDash.apk
           make_latest: true
