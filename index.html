@@ -1764,9 +1764,9 @@
             <div class="cam-pills" id="camPills">
               <button class="cam-pill active" data-cam="hero">3/4 Studio</button>
               <button class="cam-pill" data-cam="top">Top-Down</button>
-              <button class="cam-pill" data-cam="front">Front Lights</button>
               <button class="cam-pill" data-cam="rear">Rear Brakes</button>
-              <button class="cam-pill" data-cam="spin">Auto-Spin</button>
+              <button class="cam-pill" data-cam="spin">Auto-Cycle</button>
+              <button class="cam-pill" id="btnRenderMode" onclick="toggleCarRenderMode()" title="Switch between ultra-fast HD Studio Images (60 FPS on Head Unit) and interactive 3D WebGL" style="border-color:rgba(16,185,129,0.5);color:#6ee7b7">HD FAST</button>
             </div>
           </div>
         </div>
@@ -2096,19 +2096,79 @@
   </div>
 </div>
 
-<script src="/assets/three.min.js"></script>
-<script src="/assets/GLTFLoader.js"></script>
-<script src="/assets/m37_3d.js"></script>
+<script src="/assets/m37_sprites.js"></script>
 <script>
 let m37Scene = null;
-window.addEventListener("DOMContentLoaded", () => {
+let carRenderMode = "sprites"; // Default to ultra-fast 60 FPS Studio Images (zero WebGL lag on Android Head Units!)
+let threeScriptsLoaded = false;
+
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function initCarVisual(mode) {
   const vp = document.getElementById("m37Viewport3D");
-  if (vp && typeof window.initInfinitiM37Scene === "function") {
-    m37Scene = window.initInfinitiM37Scene(vp);
+  if (!vp) return;
+  if (m37Scene && typeof m37Scene.destroy === "function") m37Scene.destroy();
+  m37Scene = null;
+  carRenderMode = (mode === "3d") ? "3d" : "sprites";
+  try { localStorage.setItem("m37_car_mode", carRenderMode); } catch (_) {}
+
+  const btn = document.getElementById("btnRenderMode");
+  if (btn) {
+    btn.textContent = carRenderMode === "sprites" ? "HD FAST" : "3D WEBGL";
+    btn.style.borderColor = carRenderMode === "sprites" ? "rgba(16,185,129,0.55)" : "rgba(56,189,248,0.6)";
+    btn.style.color = carRenderMode === "sprites" ? "#6ee7b7" : "#7dd3fc";
   }
-  document.querySelectorAll("#camPills .cam-pill").forEach(btn => {
+  const hint = document.querySelector(".m37-hint");
+  if (hint) hint.textContent = carRenderMode === "sprites" ? "HD Studio Layers · 60 FPS Zero-Lag" : "Drag to rotate · Scroll to zoom";
+
+  if (carRenderMode === "sprites") {
+    if (typeof window.initInfinitiM37Sprites === "function") {
+      m37Scene = window.initInfinitiM37Sprites(vp);
+    }
+  } else {
+    vp.innerHTML = '<div style="display:grid;place-items:center;height:100%;font-family:var(--mono);font-size:12px;color:#64748b">Loading 3D WebGL Model...</div>';
+    if (!threeScriptsLoaded) {
+      try {
+        await loadScriptOnce("/assets/three.min.js");
+        await loadScriptOnce("/assets/GLTFLoader.js");
+        await loadScriptOnce("/assets/m37_3d.js");
+        threeScriptsLoaded = true;
+      } catch (e) {
+        console.error("Failed to load 3D scripts, falling back to HD Sprites:", e);
+        return initCarVisual("sprites");
+      }
+    }
+    if (typeof window.initInfinitiM37Scene === "function") {
+      m37Scene = window.initInfinitiM37Scene(vp);
+    }
+  }
+  if (m37Scene && lastState && lastState.metrics) {
+    m37Scene.updateTelemetry(lastState.metrics);
+  }
+}
+
+function toggleCarRenderMode() {
+  initCarVisual(carRenderMode === "sprites" ? "3d" : "sprites");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const qpMode = new URLSearchParams(window.location.search).get("render");
+  let savedMode = "";
+  try { savedMode = localStorage.getItem("m37_car_mode") || ""; } catch (_) {}
+  const initialMode = (qpMode === "3d" || qpMode === "sprites") ? qpMode : (savedMode || "sprites");
+  initCarVisual(initialMode);
+
+  document.querySelectorAll("#camPills .cam-pill[data-cam]").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("#camPills .cam-pill").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("#camPills .cam-pill[data-cam]").forEach(b => b.classList.toggle("active", b === btn));
       if (m37Scene) m37Scene.setView(btn.dataset.cam);
     });
   });

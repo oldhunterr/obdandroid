@@ -45,10 +45,10 @@ jobs:
           tag_name: latest
           name: Infiniti M37 OBD Dash (Latest APK)
           body: |
-            **v2.0.0 — 2012 Infiniti M37 (Y51) Head-Unit & ESP32 Edition**
-            - Photorealistic Obsidian Black 3D Infiniti M37/Q70 (Y51) PBR `.glb` with articulating doors, trunk, steering, wheels & live CAN lights
-            - Actual OEM 2012 Infiniti M37 black leather steering wheel with fixed rotation direction
-            - 3 switchable cockpit views: **DETAIL**, **DRIVE**, and **HEADUNIT** (auto-selected on ultra-wide car screens)
-            - **ESP32 Wi-Fi Hub (`http://192.168.4.1`)** mode + in-app Wi-Fi/MQTT setup, trip speed graphs, and 1-tap **Sync to Home Assistant** (plus direct KONNWEI BLE & Classic SPP support)
+            **v2.1.0 — Ultra-Fast 60 FPS Layered Studio Sprites (Zero WebGL Lag on Head Units!)**
+            - **Zero-WebGL `HD FAST` default mode:** 31 pre-rendered Blender 5.3 Obsidian Black studio sprite layers (`3/4 Studio`, `Top-Down`, `Rear Brakes` × all 4 doors, trunk, low/high beams, 3D ruby brakes, reverse & blinking turn signals) — **~1 MB total, instant 60 FPS on any Android head unit**!
+            - Lazy-loaded optional **`3D WEBGL`** toggle (never touches WebGL/GLB unless tapped)
+            - Reusable Blender sprite generator script included (`blender/render_car_sprites.py` + `blender/generate_sprites.ps1`)
+            - Actual 2012 Infiniti M37 OEM steering wheel (fixed rotation), `DETAIL` / `DRIVE` / `HEADUNIT` views, and **ESP32 Wi-Fi Hub (`192.168.4.1`) + Home Assistant Sync**
           files: InfinitiM37-ObdDash.apk
           make_latest: true

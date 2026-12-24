@@ -42,7 +42,7 @@ javac -version
 mkdir -p "$APP_DIR/assets"
 cp "$ROOT_DIR/index.html" "$APP_DIR/assets/index.html"
 if [ -d "$ROOT_DIR/assets" ]; then
-  cp -f "$ROOT_DIR/assets/"* "$APP_DIR/assets/"
+  cp -rf "$ROOT_DIR/assets/"* "$APP_DIR/assets/"
 fi
 
 rm -rf "$BUILD_DIR"

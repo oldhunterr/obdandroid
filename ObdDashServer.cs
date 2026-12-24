@@ -1487,17 +1487,22 @@ class ObdDashServer {
             }
 
             if (path.StartsWith("/assets/")) {
-                string fname = Path.GetFileName(path);
-                string assetPath = Path.Combine(Path.Combine(_baseDir, "assets"), fname);
-                if (File.Exists(assetPath)) {
-                    string mime = fname.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ? "application/javascript; charset=utf-8"
-                                : fname.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png"
-                                : fname.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ? "image/jpeg"
-                                : fname.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ? "model/gltf-binary"
-                                : "application/octet-stream";
-                    SendHttpResponse(ns, "200 OK", mime, File.ReadAllBytes(assetPath));
+                string rel = path.Substring("/assets/".Length).Replace('/', Path.DirectorySeparatorChar);
+                if (rel.Contains("..") || rel.StartsWith("\\")) {
+                    SendHttpResponse(ns, "403 Forbidden", "text/plain", Encoding.UTF8.GetBytes("Forbidden"));
                 } else {
-                    SendHttpResponse(ns, "404 Not Found", "text/plain", Encoding.UTF8.GetBytes("Asset not found"));
+                    string assetPath = Path.Combine(Path.Combine(_baseDir, "assets"), rel);
+                    if (File.Exists(assetPath)) {
+                        string mime = rel.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ? "application/javascript; charset=utf-8"
+                                    : rel.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png"
+                                    : rel.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) ? "image/webp"
+                                    : rel.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ? "image/jpeg"
+                                    : rel.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ? "model/gltf-binary"
+                                    : "application/octet-stream";
+                        SendHttpResponse(ns, "200 OK", mime, File.ReadAllBytes(assetPath));
+                    } else {
+                        SendHttpResponse(ns, "404 Not Found", "text/plain", Encoding.UTF8.GetBytes("Asset not found"));
+                    }
                 }
                 client.Close();
                 return;
